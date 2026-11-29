@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.2] - 2026-11-29
+
 ### Added
 
 - Tests: `tests/test_readme_numbers.py` recomputes the numbers quoted in the README and the model card from `results/` and fails when they drift, and checks README commands, links and block markers.
@@ -15,6 +17,47 @@ All notable changes to this project are documented here. The format follows [Kee
 - Demo: PDF, DOCX and text upload, an option to mask emails, links, phone numbers and ID numbers before scoring, a borderline badge and a Privacy panel (`render-deploy/app.py`, with tests).
 - Resume file support: `resume_parser.py` extracts text from PDF, DOCX and text files and masks emails, links, phone numbers and ID numbers (`inference.py --resume-file resume.pdf --redact`), with unit tests.
 - Borderline flag: `borderline.py` and `inference.py --margin` mark verdicts whose score is close to a verdict boundary (the default margin comes from `results/selective_v1.json`), with unit tests.
+
+<details>
+<summary>All 15 commits since v1.1</summary>
+
+#### Features
+
+- Package the command-line tools (pyproject.toml, resume-screener commands, extras), load the adapter from the Hub when it is not local, and install-test it in CI (`8298a74`)
+- Extract text from PDF, DOCX and text resumes and mask emails, links, phone numbers and ID numbers (resume_parser.py) with tests (`88475f7`)
+- Add a borderline flag to inference.py (borderline.py, default margin from the selective-prediction analysis) with unit tests (`231fc8f`)
+
+#### Evaluation
+
+- Add a selective-prediction analysis (accuracy against coverage when borderline verdicts are flagged) (`d26463a`)
+- Add a selective-prediction analysis (accuracy against coverage when borderline verdicts are flagged) (`9f05764`)
+- Add an error analysis of the adapter on the held-out and hand-authored sets (`6cb0268`)
+
+#### Demo
+
+- Add thumbs up/down feedback and privacy-preserving usage counters (stats endpoint, optional storage, usage report) (`2c21b6f`)
+- Add resume file upload, a masking option, a borderline badge and a privacy notice (`135d9d6`)
+
+#### Tests
+
+- Fail when the numbers in the README or the model card drift from the result files (`42b4412`)
+
+#### Maintenance
+
+- Mark the generated labelling page as generated so it does not count towards the language statistics (`6c13191`)
+
+#### Documentation
+
+- Add a classmate pilot kit (protocol with criteria fixed in advance, anonymous offline survey, aggregation script) (`8732ca5`)
+- Add the responsible-use and name-sensitivity documents and their link tests (`ced1acf`)
+- Link the published dataset from the README, model card and changelog (`3782a6d`)
+- Publish the synthetic and hand-authored data on Hugging Face, with a dataset card (`00b380d`)
+
+#### Other
+
+- Bump actions/cache from 4 to 6 (#1) (`36c2a9f`)
+
+</details>
 
 ## [1.1] - 2026-11-18
 
@@ -92,6 +135,7 @@ The adapter weights are unchanged from v1.0: everything below is a new or correc
 
 - Initial release: the LoRA adapter, the held-out evaluation against zero-shot baselines, the inference script and the hosted demo.
 
-[Unreleased]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.1...HEAD
+[Unreleased]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.2...HEAD
+[1.2]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.1...v1.2
 [1.1]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.0...v1.1
 [1.0]: https://github.com/ayush-s-tomar/resume-screener-lora/releases/tag/v1.0
