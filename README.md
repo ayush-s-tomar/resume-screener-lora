@@ -197,6 +197,10 @@ From a clone of this repository (the package is not published on PyPI):
 - [`docs/PRIVACY.md`](docs/PRIVACY.md): what the hosted demo, the local adapter and the labelling form do with data.
 <!-- ru-end -->
 
+<!-- oc-start -->
+**Collecting answers by link.** The pilot survey and the labelling form can be served as web pages that send anonymous answers to an insert-only database table, instead of asking people to return files. Only I can read the table, and I publish only aggregate numbers. How it works and what it stores: [`docs/COLLECTION.md`](docs/COLLECTION.md).
+<!-- oc-end -->
+
 <!-- ns-start -->
 ### Name-swap sensitivity
 

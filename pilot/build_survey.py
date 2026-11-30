@@ -45,6 +45,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;background:#17182d;border:1px soli
 <script>
 var DATA = __DATA__;
 var answers = {};
+var ONLINE = __ONLINE__;
 function h(tag, cls, text) {
   var e = document.createElement(tag);
   if (cls) { e.className = cls; }
@@ -136,7 +137,9 @@ function finish() {
   var json = JSON.stringify(data, null, 2);
   var out = document.getElementById('out');
   out.textContent = '';
-  out.appendChild(h('p', 'intro', 'Thank you. Click the button to save your answers as a small file, then send that file to me. If the download does not work, copy the text below into a file named pilot_' + id + '.json instead.'));
+  out.appendChild(h('p', 'intro', ONLINE
+    ? 'Thank you. You can send your answers online with the first button (they are stored without your name in a private database that only I can read), or save them as a small file with the second button and send that file to me. If both fail, copy the text below into a file named pilot_' + id + '.json instead.'
+    : 'Thank you. Click the button to save your answers as a small file, then send that file to me. If the download does not work, copy the text below into a file named pilot_' + id + '.json instead.'));
   var dl = h('button', '', 'Download my answers');
   dl.type = 'button';
   dl.onclick = function () {
@@ -148,6 +151,24 @@ function finish() {
     link.click();
     document.body.removeChild(link);
   };
+  if (ONLINE) {
+    out.appendChild(h('p', 'help', ONLINE.notice));
+    var send = h('button', '', 'Send my answers online');
+    send.type = 'button';
+    send.onclick = function () {
+      send.disabled = true;
+      var note = document.getElementById('msg');
+      note.style.color = '#c5c7dc';
+      note.textContent = 'Sending...';
+      var hdr = { 'Content-Type': 'application/json', 'apikey': ONLINE.key, 'Prefer': 'return=minimal' };
+      if (ONLINE.key.indexOf('eyJ') === 0) { hdr['Authorization'] = 'Bearer ' + ONLINE.key; }
+      fetch(ONLINE.url + '/rest/v1/' + ONLINE.table, { method: 'POST', headers: hdr, body: JSON.stringify({ response_id: id, payload: data }) }).then(function (r) {
+        if (r.ok) { note.style.color = '#86efac'; note.textContent = 'Sent. Thank you! You do not need to send anything else.'; }
+        else { send.disabled = false; note.style.color = '#fca5a5'; note.textContent = 'Could not send (error ' + r.status + '). Please use the download button instead.'; }
+      }).catch(function () { send.disabled = false; note.style.color = '#fca5a5'; note.textContent = 'Could not send. Please use the download button instead.'; });
+    };
+    out.appendChild(send);
+  }
   out.appendChild(dl);
   out.appendChild(h('pre', '', json));
 }
@@ -157,8 +178,40 @@ render();
 </html>
 """
 blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-page = TEMPLATE.replace("__TITLE__", html.escape(data["title"])).replace("__DATA__", blob)
+page = TEMPLATE.replace("__TITLE__", html.escape(data["title"])).replace("__DATA__", blob).replace("__ONLINE__", "null")
 (pilot / "survey.html").write_text(page, encoding="utf-8", newline="\n")
+
+cfg_path = root / "collect" / "config.json"
+if cfg_path.exists():
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    key = cfg["anon_key"]
+    if key.startswith("eyJ"):
+        import base64
+        part = key.split(".")[1]
+        part += "=" * (-len(part) % 4)
+        role = json.loads(base64.urlsafe_b64decode(part)).get("role")
+        if role != "anon":
+            raise SystemExit("collect/config.json holds a key with the role %r. Only the public anon key may go into a web page." % role)
+    elif not key.startswith("sb_publishable_"):
+        raise SystemExit("collect/config.json: the key must be the public anon key or a publishable key.")
+    online = {
+        "url": cfg["supabase_url"].rstrip("/"), "key": key, "table": "pilot_responses",
+        "notice": "Sending stores your answers (no name, no email) in a private database that only I can read. Your browser sends them to Supabase, which may log technical data such as your IP address for a short time. I publish only combined results. If you prefer not to send them online, use the download button and send me the file instead.",
+    }
+    online_data = json.loads(json.dumps(data))
+    for i, text in enumerate(online_data["intro"]):
+        if text.startswith("Your data:"):
+            online_data["intro"][i] = ("Your data: this form asks for no name, email or phone number. Your answers stay in your browser until you choose to send them online, "
+                                       "where they are stored without your name in a private database that only I can read, or to download a small file and send it to me. "
+                                       "I will publish only combined results. Please do not write personal details in the comment box. Once you have sent them I cannot tell which answers are yours, "
+                                       "so I cannot remove them afterwards; if you change your mind, close this page before pressing Send.")
+    online_blob = json.dumps(online_data, ensure_ascii=False).replace("</", "<\\/")
+    online_page = (TEMPLATE.replace("__TITLE__", html.escape(data["title"])).replace("__DATA__", online_blob)
+                   .replace("__ONLINE__", json.dumps(online).replace("</", "<\\/")))
+    forms = root / "docs" / "forms"
+    forms.mkdir(parents=True, exist_ok=True)
+    (forms / "pilot.html").write_text(online_page, encoding="utf-8", newline="\n")
+    print("Wrote docs/forms/pilot.html (online version)")
 
 sheet = ["# " + data["title"], ""] + [p + "\n" for p in data["intro"]] + ["**Consent.** " + data["consent"], "", "_Generated from `pilot/questions.json` by `pilot/build_survey.py`._", ""]
 (pilot / "INFORMATION_SHEET.md").write_text("\n".join(sheet), encoding="utf-8", newline="\n")

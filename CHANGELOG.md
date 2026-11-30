@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Collection: the pilot survey and the labelling form can be served as links (GitHub Pages) that send anonymous answers to an insert-only database table; `collect/fetch_responses.py` saves them as files for the existing aggregation scripts (`docs/COLLECTION.md`).
+
 ## [1.2] - 2026-11-29
 
 ### Added

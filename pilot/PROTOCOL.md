@@ -23,6 +23,7 @@ Do students who are about to apply for internships or jobs find the hosted demo 
 - The survey asks for no name, email or phone number. Answers stay in the participant's browser until they download a file with a random id and send it to me.
 - Raw answer files stay on my machine in `pilot/responses/`, which git ignores. Only aggregate numbers are published (`results/pilot_v1.json`, `docs/PILOT_RESULTS.md`, one README paragraph). Free-text comments are never published.
 - Because the files carry no name, I cannot withdraw one afterwards; a participant who changes their mind simply does not send the file.
+- If the survey is served as a web page, a participant can also send their answers online. They are then stored without a name in a private database table that only I can read; I copy them to my machine, delete them from the table, and everything else above applies unchanged (see `docs/COLLECTION.md`). This option was added on 2026-11-30, before any answers were collected.
 - The demo itself handles data as described in `docs/PRIVACY.md`.
 
 ## Risks and safeguards

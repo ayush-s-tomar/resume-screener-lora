@@ -90,6 +90,7 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 <script>
 var DATA = __DATA__;
+var ONLINE = __ONLINE__;
 var LABELS = {strong: "strong_match", moderate: "moderate_match", weak: "weak_match"};
 var state = {id: "", order: [], answers: {}, pos: 0};
 function $(i) { return document.getElementById(i); }
@@ -155,6 +156,25 @@ function back() { if (state.pos > 0) { state.pos -= 1; save(); render(); } }
 function finish() {
   show("done"); save();
   $("count").textContent = Object.keys(state.answers).length + " of " + DATA.length;
+  if (ONLINE && !$("sendBtn")) {
+    var card = $("count").parentNode.parentNode;
+    var note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = ONLINE.notice;
+    card.appendChild(note);
+    var row = document.createElement("div");
+    row.className = "row";
+    var b = document.createElement("button");
+    b.id = "sendBtn";
+    b.textContent = "Send my answers online";
+    b.onclick = sendOnline;
+    row.appendChild(b);
+    card.appendChild(row);
+    var msg = document.createElement("div");
+    msg.id = "sendMsg";
+    msg.className = "muted";
+    card.appendChild(msg);
+  }
 }
 function download() {
   var out = {annotator: state.id, date: new Date().toISOString().slice(0, 10), n_items: DATA.length, labels: state.answers};
@@ -163,6 +183,20 @@ function download() {
   a.href = URL.createObjectURL(blob);
   a.download = "labels_" + state.id + ".json";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function sendOnline() {
+  var b = $("sendBtn"), m = $("sendMsg");
+  b.disabled = true;
+  m.textContent = "Sending...";
+  var rid = state.id + "-";
+  try { var bytes = new Uint8Array(4); crypto.getRandomValues(bytes); for (var k = 0; k < bytes.length; k++) { rid += ("0" + bytes[k].toString(16)).slice(-2); } } catch (e) { rid += String(Math.random()).slice(2, 10); }
+  var out = {annotator: state.id, date: new Date().toISOString().slice(0, 10), n_items: DATA.length, labels: state.answers};
+  var hdr = {"Content-Type": "application/json", "apikey": ONLINE.key, "Prefer": "return=minimal"};
+  if (ONLINE.key.indexOf("eyJ") === 0) { hdr["Authorization"] = "Bearer " + ONLINE.key; }
+  fetch(ONLINE.url + "/rest/v1/" + ONLINE.table, {method: "POST", headers: hdr, body: JSON.stringify({response_id: rid, payload: out})}).then(function (r) {
+    if (r.ok) { m.textContent = "Sent. Thank you! You do not need to send anything else."; }
+    else { b.disabled = false; m.textContent = "Could not send (error " + r.status + "). Please use the download button instead."; }
+  }).catch(function () { b.disabled = false; m.textContent = "Could not send. Please use the download button instead."; });
 }
 document.addEventListener("keydown", function (e) {
   if ($("task").className !== "") return;
@@ -175,8 +209,33 @@ document.addEventListener("keydown", function (e) {
 </body>
 </html>
 """
-page = TEMPLATE.replace("__N__", str(len(items))).replace("__DATA__", blob.replace("</", "<\\/"))
+page = TEMPLATE.replace("__N__", str(len(items))).replace("__DATA__", blob.replace("</", "<\\/")).replace("__ONLINE__", "null")
 out = root / "labeling" / "label_resumes.html"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(page, encoding="utf-8", newline="\n")
+
+cfg_path = root / "collect" / "config.json"
+if cfg_path.exists():
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    key = cfg["anon_key"]
+    if key.startswith("eyJ"):
+        import base64
+        part = key.split(".")[1]
+        part += "=" * (-len(part) % 4)
+        role = json.loads(base64.urlsafe_b64decode(part)).get("role")
+        if role != "anon":
+            raise SystemExit("collect/config.json holds a key with the role %r. Only the public anon key may go into a web page." % role)
+    elif not key.startswith("sb_publishable_"):
+        raise SystemExit("collect/config.json: the key must be the public anon key or a publishable key.")
+    online = {
+        "url": cfg["supabase_url"].rstrip("/"), "key": key, "table": "label_responses",
+        "notice": "Sending stores your answers (your nickname and your labels, no real name) in a private database that only I can read. Your browser sends them to Supabase, which may log technical data such as your IP address for a short time. I publish only anonymous aggregate numbers. If you prefer not to send them online, use the download button and send me the file instead.",
+    }
+    page_online = (TEMPLATE.replace("__N__", str(len(items))).replace("__DATA__", blob.replace("</", "<\\/"))
+                   .replace("__ONLINE__", json.dumps(online).replace("</", "<\\/"))
+                   .replace("until you download them at the end", "until you download or send them at the end"))
+    forms = root / "docs" / "forms"
+    forms.mkdir(parents=True, exist_ok=True)
+    (forms / "labels.html").write_text(page_online, encoding="utf-8", newline="\n")
+    print("Wrote docs/forms/labels.html (online version)")
 print("Wrote %s (%d resumes, %d KB)" % (out, len(items), out.stat().st_size // 1024))
