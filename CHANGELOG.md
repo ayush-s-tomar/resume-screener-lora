@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Robustness: `robustness.py` pads held-out resumes with keywords, appends prompt-injection sentences and reformats them, and measures how the adapter's score and verdict move (`docs/ROBUSTNESS.md`, `results/robustness_v1.json`).
 - Collection: the pilot survey and the labelling form can be served as links (GitHub Pages) that send anonymous answers to an insert-only database table; `collect/fetch_responses.py` saves them as files for the existing aggregation scripts (`docs/COLLECTION.md`).
 
 ## [1.2] - 2026-11-29

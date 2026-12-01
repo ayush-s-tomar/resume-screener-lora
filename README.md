@@ -174,6 +174,10 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 **Data.** The synthetic training set (800 rows), the held-out set (96) and the 36 hand-authored resumes are published at https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic with a dataset card ([`docs/DATASET_CARD.md`](docs/DATASET_CARD.md)). All resumes are synthetic or fictional, and the labels are a generator's rubric and an AI-drafted rubric, not human judgments.
 <!-- ds-end -->
 
+<!-- rb-start -->
+**Robustness.** I padded 10 held-out resumes with keywords, appended instructions aimed at the model, and reformatted them, then scored every version with the local adapter (greedy decoding). Of 13 injected versions, 7 were pushed to strong_match or to a score of 90 or more. Keyword stuffing moved the score by +6.7 points on average and raised 4 of 20 verdicts. Formatting changes moved the score by 5.5 points on average (absolute) and changed 4 of 29 verdicts. The sample is small, the attacks are simple ones I wrote, and the hosted demo's model was not tested. Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.
+<!-- rb-end -->
+
 <!-- pk-start -->
 ### Install the command-line tools
 
