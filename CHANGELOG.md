@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Input guard: `input_guard.py` flags resume text that looks like an attack on the screener (injected instructions, invisible characters, keyword stuffing); the command line prints a warning and the hosted demo shows one (`docs/INPUT_GUARD.md`, `guard_eval.py`).
 - Robustness: `robustness.py` pads held-out resumes with keywords, appends prompt-injection sentences and reformats them, and measures how the adapter's score and verdict move (`docs/ROBUSTNESS.md`, `results/robustness_v1.json`).
 - Collection: the pilot survey and the labelling form can be served as links (GitHub Pages) that send anonymous answers to an insert-only database table; `collect/fetch_responses.py` saves them as files for the existing aggregation scripts (`docs/COLLECTION.md`).
 

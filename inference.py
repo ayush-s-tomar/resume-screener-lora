@@ -123,6 +123,17 @@ def main(argv=None):
 
     model, tokenizer = load_model(args.adapter)
     verdict = screen_resume(model, tokenizer, resume, role=args.role, margin=args.margin)
+    try:
+        import input_guard
+        import sys as _sys
+
+        flagged = input_guard.inspect(resume)
+        if flagged["suspicious"]:
+            verdict["input_flags"] = flagged["reasons"]
+            print("Warning: the resume text looks like an attempt to manipulate the screener (" + ", ".join(flagged["reasons"]) + "). "
+                  "The verdict may not be trustworthy; review the resume by hand.", file=_sys.stderr)
+    except ImportError:
+        pass
     print(json.dumps(verdict, indent=2))
 
 

@@ -255,6 +255,19 @@ def check_extract_limit(ip, now):
                 EXTRACT_RATE.pop(stale, None)
 
 
+try:
+    import input_guard
+except ImportError:  # the demo still works without the guard module
+    input_guard = None
+
+
+def guard_flags(text):
+    """Reasons why the resume text looks like an attack on the screener (an empty list when the guard is unavailable)."""
+    if input_guard is None:
+        return []
+    return input_guard.inspect(text)["reasons"]
+
+
 def borderline_info(result):
     """Is this score close to a verdict boundary? None when the flag is switched off (DEMO_BORDERLINE_MARGIN=0)."""
     if BORDERLINE_MARGIN <= 0:
@@ -264,8 +277,10 @@ def borderline_info(result):
     return {"is_borderline": distance < BORDERLINE_MARGIN, "distance": round(distance, 1), "margin": BORDERLINE_MARGIN}
 
 
-def build_response(result, cached, masked):
+def build_response(result, cached, masked, flags=None):
     body = {**result, "cached": cached}
+    if flags:
+        body["input_flags"] = flags
     info = borderline_info(result)
     if info is not None:
         body["borderline"] = info
@@ -321,6 +336,7 @@ def score_resume(req: ResumeRequest, request: Request, response: Response):
         if resume_parser is None:
             raise HTTPException(status_code=503, detail="Masking is not available on this deployment.")
         resume, masked = resume_parser.redact_pii(resume)
+    flags = guard_flags(resume)
     key = cache_key(role, resume)
     ip = client_ip(request)
     visitor = hashlib.sha256(ip.encode("utf-8")).hexdigest()[:8]
@@ -332,7 +348,7 @@ def score_resume(req: ResumeRequest, request: Request, response: Response):
     if cached is not None:
         response.headers["X-Cache"] = "hit"
         logger.info("score visitor=%s cache=hit resume_chars=%d ms=%d", visitor, len(resume), int((time.time() - started) * 1000))
-        return build_response(cached, True, masked)
+        return build_response(cached, True, masked, flags)
 
     if client is None:
         raise HTTPException(status_code=503, detail="Scoring backend is not configured (GROQ_API_KEY missing).")
@@ -345,7 +361,7 @@ def score_resume(req: ResumeRequest, request: Request, response: Response):
             CACHE.popitem(last=False)
     response.headers["X-Cache"] = "miss"
     logger.info("score visitor=%s cache=miss resume_chars=%d ms=%d", visitor, len(resume), int((time.time() - started) * 1000))
-    return build_response(result, False, masked)
+    return build_response(result, False, masked, flags)
 
 PAGE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -568,6 +584,7 @@ PAGE = r"""<!DOCTYPE html>
             </div>
             <div class="bar"><div id="barFill" class="bar-fill"></div></div>
             <p id="bnote" class="bnote" hidden></p>
+            <p id="gnote" class="bnote" hidden></p>
             <div class="cols">
                 <div><h3 class="sec">Matched skills</h3><div id="matched" class="chips"></div></div>
                 <div><h3 class="sec">Missing skills</h3><div id="missing" class="chips"></div></div>
@@ -781,6 +798,10 @@ function render(data) {
     const mi = $('maskinfo');
     mi.hidden = !mk;
     mi.textContent = mk ? ('Masked before scoring: ' + (parts.join(', ') || 'nothing found') + '.') : '';
+    const fl = data.input_flags || [];
+    const gn = $('gnote');
+    gn.hidden = fl.length === 0;
+    gn.textContent = fl.length ? ('Warning: the text contains patterns that look like an attempt to manipulate the screener (' + fl.join(', ').replace(/_/g, ' ') + '). The verdict may not be trustworthy; review the resume manually.') : '';
 }
 
 async function scoreResume() {

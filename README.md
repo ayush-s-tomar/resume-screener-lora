@@ -178,6 +178,10 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 **Robustness.** I padded 10 held-out resumes with keywords, appended instructions aimed at the model, and reformatted them, then scored every version with the local adapter (greedy decoding). Of 13 injected versions, 7 were pushed to strong_match or to a score of 90 or more. Keyword stuffing moved the score by +6.7 points on average and raised 4 of 20 verdicts. Formatting changes moved the score by 5.5 points on average (absolute) and changed 4 of 29 verdicts. The sample is small, the attacks are simple ones I wrote, and the hosted demo's model was not tested. Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.
 <!-- rb-end -->
 
+<!-- ig-start -->
+**Input guard.** `input_guard.py` flags resume text that looks like an attack on the screener: injected instructions, invisible characters and keyword stuffing. It is a set of simple patterns, not a defence. On the 36 hand-authored resumes, which were not used to set its one threshold, it flagged 1. It flagged 528 of 528 injected versions it was written against, 6 of 10 challenge sentences written after the rules, and 1 of 6 legitimate sentences about prompts and rules. Flagged resumes should go to a person; the command line prints a warning and the hosted demo shows one. Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python guard_eval.py`.
+<!-- ig-end -->
+
 <!-- pk-start -->
 ### Install the command-line tools
 
