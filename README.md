@@ -4,6 +4,30 @@
 > **Research artifact, not a hiring tool.** The labels are synthetic, accuracy falls from 88.5% on the held-out set to 44.4% on hand-written resumes, and no bias audit has been done. Read [Responsible use](docs/RESPONSIBLE_USE.md) before using any part of it on real candidates.
 <!-- ru-banner-end -->
 
+<!-- gl-start -->
+## At a glance
+
+A LoRA fine-tune of Qwen2.5-0.5B that reads a resume and a target role and returns a structured JSON verdict (score, verdict, matched and missing skills). The model is the smaller part of this project: most of the work is an evaluation that says what the numbers do and do not show.
+
+| Question | Answer |
+|---|---|
+| Does it work on data like its training data? | 88.5% verdict accuracy on 96 held-out synthetic examples (85 correct; 95% interval 81% to 93%). |
+| Does it work on resumes written differently? | 44.4% on 36 resumes I wrote in layouts the generator never produces (16 correct), but its scores still order pairs of resumes correctly 80.4% of the time. |
+| Does the name at the top change the verdict? | Near a verdict boundary, names flipped 3 of 64 verdicts and neutral prefixes flipped 13 of 64. This is a sensitivity check, not a bias audit (see [docs/BIAS_AUDIT.md](docs/BIAS_AUDIT.md)). |
+| Can it say when it is unsure? | Verdicts whose score is within 6 points of a boundary can be flagged as borderline; the flag helps on the held-out set but was no better than random flagging on the hand-written set. See [docs/SELECTIVE_PREDICTION.md](docs/SELECTIVE_PREDICTION.md). |
+| Can it be fooled? | 7 of 40 injected versions pushed the verdict to strong_match or a score of 90 or more and 27 broke the output format; keyword stuffing moved scores by +6.7 points on average. See [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). |
+| Is there a guard? | `input_guard.py` flags injected instructions, hidden characters and keyword stuffing: 1 of 36 hand-written resumes flagged, 6 of 10 rephrased attack sentences caught. See [docs/INPUT_GUARD.md](docs/INPUT_GUARD.md). |
+| Is it ready for real hiring decisions? | No. The labels are synthetic, there are no real-world outcomes, and no bias audit has been done. See [Responsible use](docs/RESPONSIBLE_USE.md). |
+
+![How the pieces fit together](assets/architecture.svg)
+
+**Try it:** [live demo](https://resume-screener-finetune.onrender.com) (it scores with a larger hosted model, not the adapter) | [adapter](https://huggingface.co/Kus-hal/resume-screener-lora) | [GGUF](https://huggingface.co/Kus-hal/resume-screener-gguf) | [dataset](https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic) | [model card](docs/MODEL_CARD.md) | [architecture](docs/ARCHITECTURE.md)
+
+    pip install ".[model]"
+    resume-screener --role "Backend Engineer" --resume-file resume.pdf --redact
+
+<!-- gl-end -->
+
 [![Live Demo](https://img.shields.io/badge/demo-render-46e3b7?logo=render&logoColor=white)](https://resume-screener-finetune.onrender.com/)
 [![CI Eval](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/eval.yml/badge.svg)](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/eval.yml)
 [![Tests](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/tests.yml/badge.svg)](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/tests.yml)

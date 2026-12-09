@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5568"/></marker></defs>
+<rect width="940" height="470" fill="#ffffff"/>
+<text x="20" y="30" font-weight="bold" fill="#1a202c">DATA</text>
+<text x="270" y="30" font-weight="bold" fill="#1a202c">TRAIN</text>
+<text x="520" y="30" font-weight="bold" fill="#1a202c">MODELS</text>
+<text x="750" y="30" font-weight="bold" fill="#1a202c">USE</text>
+<rect x="20" y="50" width="210" height="70" rx="8" fill="#eef2f7" stroke="#4a5568"/>
+<text x="125" y="81.0" text-anchor="middle" fill="#1a202c">Template generator</text>
+<text x="125" y="98.0" text-anchor="middle" fill="#1a202c">and written rubric</text>
+<rect x="20" y="140" width="210" height="70" rx="8" fill="#eef2f7" stroke="#4a5568"/>
+<text x="125" y="171.0" text-anchor="middle" fill="#1a202c">train 800 &#183; held-out 96</text>
+<text x="125" y="188.0" text-anchor="middle" fill="#1a202c">(synthetic labels)</text>
+<rect x="20" y="230" width="210" height="70" rx="8" fill="#eef2f7" stroke="#4a5568"/>
+<text x="125" y="261.0" text-anchor="middle" fill="#1a202c">36 hand-written resumes</text>
+<text x="125" y="278.0" text-anchor="middle" fill="#1a202c">(layouts it never saw)</text>
+<rect x="270" y="95" width="210" height="90" rx="8" fill="#e6f2ea" stroke="#4a5568"/>
+<text x="375" y="127.5" text-anchor="middle" fill="#1a202c">LoRA fine-tune of</text>
+<text x="375" y="144.5" text-anchor="middle" fill="#1a202c">Qwen2.5-0.5B</text>
+<text x="375" y="161.5" text-anchor="middle" fill="#1a202c">(a small adapter)</text>
+<rect x="520" y="75" width="190" height="70" rx="8" fill="#e6f2ea" stroke="#4a5568"/>
+<text x="615" y="106.0" text-anchor="middle" fill="#1a202c">Adapter on</text>
+<text x="615" y="123.0" text-anchor="middle" fill="#1a202c">Hugging Face</text>
+<rect x="520" y="165" width="190" height="70" rx="8" fill="#e6f2ea" stroke="#4a5568"/>
+<text x="615" y="196.0" text-anchor="middle" fill="#1a202c">GGUF (4-bit) for</text>
+<text x="615" y="213.0" text-anchor="middle" fill="#1a202c">CPU use</text>
+<rect x="750" y="50" width="170" height="120" rx="8" fill="#fdf3e1" stroke="#4a5568"/>
+<text x="835" y="89.0" text-anchor="middle" fill="#1a202c">Command line</text>
+<text x="835" y="106.0" text-anchor="middle" fill="#1a202c">parse &#183; mask &#183; guard</text>
+<text x="835" y="123.0" text-anchor="middle" fill="#1a202c">adapter &#183; JSON verdict</text>
+<text x="835" y="140.0" text-anchor="middle" fill="#1a202c">borderline flag</text>
+<rect x="750" y="190" width="170" height="110" rx="8" fill="#fdf3e1" stroke="#4a5568"/>
+<text x="835" y="232.5" text-anchor="middle" fill="#1a202c">Hosted demo (Render)</text>
+<text x="835" y="249.5" text-anchor="middle" fill="#1a202c">same checks, then a</text>
+<text x="835" y="266.5" text-anchor="middle" fill="#1a202c">larger hosted model</text>
+<line x1="125" y1="120" x2="125" y2="140" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="230" y1="175" x2="270" y2="150" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="480" y1="125" x2="520" y2="110" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="480" y1="155" x2="520" y2="195" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="710" y1="110" x2="750" y2="110" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="20" y="335" width="900" height="110" rx="8" fill="#f3eefb" stroke="#4a5568"/>
+<text x="470" y="377.5" text-anchor="middle" fill="#1a202c">Evaluation: held-out &#183; hand-written &#183; name swap &#183; boundary &#183; error analysis &#183; borderline flag &#183; robustness &#183; input guard</text>
+<text x="470" y="394.5" text-anchor="middle" fill="#1a202c">results/*.json  &#8594;  generated docs and README sections  &#8594;  tests fail if the text and the numbers disagree</text>
+<text x="470" y="411.5" text-anchor="middle" fill="#1a202c">CI on every push: lint &#183; tests &#183; package install &#183; evaluation</text>
+<line x1="125" y1="300" x2="125" y2="335" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="375" y1="185" x2="375" y2="335" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="615" y1="235" x2="615" y2="335" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="835" y1="300" x2="835" y2="335" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>
