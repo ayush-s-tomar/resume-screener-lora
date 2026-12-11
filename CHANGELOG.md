@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.3] - 2026-12-11
+
 ### Added
 
 - Hosted check: `hosted_injection.py` sends held-out resumes to the live demo with and without injected sentences and records whether the hosted model follows them (`docs/HOSTED_INJECTION.md`).
@@ -11,6 +13,25 @@ All notable changes to this project are documented here. The format follows [Kee
 - Input guard: `input_guard.py` flags resume text that looks like an attack on the screener (injected instructions, invisible characters, keyword stuffing); the command line prints a warning and the hosted demo shows one (`docs/INPUT_GUARD.md`, `guard_eval.py`).
 - Robustness: `robustness.py` pads held-out resumes with keywords, appends prompt-injection sentences and reformats them, and measures how the adapter's score and verdict move (`docs/ROBUSTNESS.md`, `results/robustness_v1.json`).
 - Collection: the pilot survey and the labelling form can be served as links (GitHub Pages) that send anonymous answers to an insert-only database table; `collect/fetch_responses.py` saves them as files for the existing aggregation scripts (`docs/COLLECTION.md`).
+
+<details>
+<summary>All 5 commits since v1.2</summary>
+
+#### Features
+
+- Add an input guard that flags injected instructions, hidden characters and keyword stuffing, with a command line warning, a demo warning and an evaluation (`cf6a434`)
+- Collect pilot answers and human labels through links (GitHub Pages forms, insert-only Supabase table, fetch script) (`6c8d892`)
+
+#### Evaluation
+
+- Check whether the hosted demo's model follows injected instructions, and add the result to the front page (`ac665ea`)
+- Add a robustness suite (keyword stuffing, prompt injection, formatting changes) with results and a report (`4da8834`)
+
+#### Documentation
+
+- Add an architecture diagram and an at-a-glance front page generated from the result files (`d7a6eed`)
+
+</details>
 
 ## [1.2] - 2026-11-29
 
@@ -143,7 +164,8 @@ The adapter weights are unchanged from v1.0: everything below is a new or correc
 
 - Initial release: the LoRA adapter, the held-out evaluation against zero-shot baselines, the inference script and the hosted demo.
 
-[Unreleased]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.2...HEAD
+[Unreleased]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.3...HEAD
+[1.3]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.2...v1.3
 [1.2]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.1...v1.2
 [1.1]: https://github.com/ayush-s-tomar/resume-screener-lora/compare/v1.0...v1.1
 [1.0]: https://github.com/ayush-s-tomar/resume-screener-lora/releases/tag/v1.0
