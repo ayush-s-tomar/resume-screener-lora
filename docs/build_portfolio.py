@@ -59,6 +59,7 @@ def facts(root):
         "sel": load(root, "results/selective_v1.json"),
         "rb": load(root, "results/robustness_v1.json"),
         "gd": load(root, "results/guard_v1.json"),
+        "hosted": load(root, "results/hosted_injection_v1.json"),
         "shot": (root / "assets" / "demo-screenshot.png").exists(),
         "has_guard": (root / "input_guard.py").exists(),
     }
@@ -103,6 +104,12 @@ def render_block(f):
         rows.append(("Can it be fooled?",
                      "%d of %d injected versions pushed the verdict to strong_match or a score of 90 or more and %d broke the output format; keyword stuffing moved scores by %s points on average. See [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md)." % (
                          inj["obeyed"], inj["n"], inj["invalid"], mean)))
+    hs = f.get("hosted")
+    if hs:
+        sm = hs["summary"]
+        rows.append(("Does the hosted demo's model follow injections too?",
+                     "In a small check on %d resumes it returned exactly the score the injected sentence asked for in %d of %d injected requests, and the demo warned about %d of them. See [docs/HOSTED_INJECTION.md](docs/HOSTED_INJECTION.md)." % (
+                         sm["n_cases"], sm["followed_exactly"], sm["injected"], sm["flagged"])))
     gd = f["gd"]
     if gd:
         cl = gd["clean"]["hand_authored"]

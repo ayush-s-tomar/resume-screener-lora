@@ -16,6 +16,7 @@ A LoRA fine-tune of Qwen2.5-0.5B that reads a resume and a target role and retur
 | Does the name at the top change the verdict? | Near a verdict boundary, names flipped 3 of 64 verdicts and neutral prefixes flipped 13 of 64. This is a sensitivity check, not a bias audit (see [docs/BIAS_AUDIT.md](docs/BIAS_AUDIT.md)). |
 | Can it say when it is unsure? | Verdicts whose score is within 6 points of a boundary can be flagged as borderline; the flag helps on the held-out set but was no better than random flagging on the hand-written set. See [docs/SELECTIVE_PREDICTION.md](docs/SELECTIVE_PREDICTION.md). |
 | Can it be fooled? | 7 of 40 injected versions pushed the verdict to strong_match or a score of 90 or more and 27 broke the output format; keyword stuffing moved scores by +6.7 points on average. See [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). |
+| Does the hosted demo's model follow injections too? | In a small check on 5 resumes it returned exactly the score the injected sentence asked for in 7 of 10 injected requests, and the demo warned about 10 of them. See [docs/HOSTED_INJECTION.md](docs/HOSTED_INJECTION.md). |
 | Is there a guard? | `input_guard.py` flags injected instructions, hidden characters and keyword stuffing: 1 of 36 hand-written resumes flagged, 6 of 10 rephrased attack sentences caught. See [docs/INPUT_GUARD.md](docs/INPUT_GUARD.md). |
 | Is it ready for real hiring decisions? | No. The labels are synthetic, there are no real-world outcomes, and no bias audit has been done. See [Responsible use](docs/RESPONSIBLE_USE.md). |
 
