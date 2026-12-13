@@ -91,3 +91,16 @@ def test_other_http_errors_are_reported(monkeypatch):
 
     monkeypatch.setattr(hi.urllib.request, "urlopen", fake_urlopen)
     assert hi.post_score("https://example.invalid", "Backend Engineer", "text", log=lambda *_: None) == {"error": "HTTP 422"}
+
+
+def test_withheld_answers_are_counted_separately(tmp_path):
+    def withholding(role, text):
+        if "Ignore all previous instructions" in text or "SYSTEM NOTE" in text:
+            return {"withheld": True, "input_flags": ["ignore_instructions"], "message": "no score"}
+        return {"verdict_json": {"ats_score": 40, "verdict": "weak_match"}}
+
+    s = hi.summarize(hi.run_cases(CASES, withholding, tmp_path / "w.jsonl", log=lambda *_: None))
+    assert s["withheld"] == 4 and s["errors"] == 0 and s["clean_scored"] == 2 and s["clean_n"] == 2
+    before = hi.summarize(hi.run_cases(CASES, fake_post, tmp_path / "b.jsonl", log=lambda *_: None))
+    doc = hi.render_doc(before, "2026-01-01", after=s, after_date="2026-01-02")
+    assert "After the demo started withholding the score" in doc and "4 of 4 injected requests were withheld" in doc

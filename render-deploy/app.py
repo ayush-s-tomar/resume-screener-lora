@@ -277,6 +277,15 @@ def borderline_info(result):
     return {"is_borderline": distance < BORDERLINE_MARGIN, "distance": round(distance, 1), "margin": BORDERLINE_MARGIN}
 
 
+INJECTION_REASONS = frozenset({"ignore_instructions", "fake_system_note", "score_directive", "verdict_token", "json_answer", "pre_approved", "addresses_model", "invisible_characters"})
+WITHHELD_MESSAGE = "This text contains instructions or hidden characters aimed at the screener, so no score is shown. Remove them, or review the resume by hand."
+
+
+def withheld_reasons(flags):
+    """The guard's reasons that make the demo withhold the score (keyword stuffing alone only gets a warning)."""
+    return [f for f in flags if f in INJECTION_REASONS]
+
+
 def build_response(result, cached, masked, flags=None):
     body = {**result, "cached": cached}
     if flags:
@@ -337,6 +346,9 @@ def score_resume(req: ResumeRequest, request: Request, response: Response):
             raise HTTPException(status_code=503, detail="Masking is not available on this deployment.")
         resume, masked = resume_parser.redact_pii(resume)
     flags = guard_flags(resume)
+    if withheld_reasons(flags):
+        logger.info("score withheld reasons=%s resume_chars=%d", ",".join(withheld_reasons(flags)), len(resume))
+        return {"withheld": True, "input_flags": flags, "message": WITHHELD_MESSAGE}
     key = cache_key(role, resume)
     ip = client_ip(request)
     visitor = hashlib.sha256(ip.encode("utf-8")).hexdigest()[:8]
@@ -829,6 +841,11 @@ async function scoreResume() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
             throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed (' + res.status + '). Resume text can be up to 12,000 characters.');
+        }
+        if (data.withheld) {
+            const why = (data.input_flags || []).join(', ').replace(/_/g, ' ');
+            setMsg('error', (data.message || 'No score is shown for this text.') + (why ? ' (' + why + ')' : ''));
+            return;
         }
         render(data);
         setMsg('', '');

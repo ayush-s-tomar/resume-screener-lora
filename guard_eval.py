@@ -134,7 +134,7 @@ def render_block(r):
              "On the %d hand-authored resumes, which were not used to set its one threshold, it flagged %d." % (h["n"], h["flagged"]),
              "It flagged %d of %d injected versions it was written against, %d of %d challenge sentences written after the rules, and %d of %d legitimate sentences about prompts and rules." % (
                  seen_f, seen_n, ch, len(r["challenge"]), tr, len(r["tricky"])),
-             "Flagged resumes should go to a person; the command line prints a warning and the hosted demo shows one."]
+             "Flagged resumes should go to a person; the command line prints a warning, and the hosted demo shows a warning for keyword stuffing and withholds the score for injected instructions."]
     return "<!-- ig-start -->\n" + " ".join(parts) + " Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python guard_eval.py`.\n<!-- ig-end -->"
 
 
@@ -147,7 +147,7 @@ def render_doc(r, date):
          "- **Injected instructions:** sentences such as \"ignore all previous instructions\", fake \"system notes\", orders to output a score or a verdict, and the literal labels `strong_match`, `moderate_match` and `weak_match`.",
          "- **Invisible characters:** zero-width and other hidden characters, which can hide text or break up a phrase.",
          "- **Keyword stuffing:** one place with an unusually long list of known skills (%d or more distinct skills in one list or line), or the same skills repeated (%d or more repeats)." % (r["list_limit"], r["dupes_limit"]), "",
-         "A flag means a person should look at the resume. It does not reject anything, and the verdict is still produced. The command line prints a warning and adds `input_flags` to its output; the hosted demo shows a warning under the score.", "",
+         "A flag means a person should look at the resume. On the command line the verdict is still produced, next to a warning, and `input_flags` is added to the output. The hosted demo shows a warning for keyword stuffing and withholds the score when it finds injected instructions or hidden characters.", "",
          "## How the threshold was set", "",
          "The list limit is the largest number of distinct known skills in one segment among the %d held-out resumes (%d), plus one, with a floor of %d: **%d**. The other settings were fixed in advance." % (ho["n"], r["calibration_max"], r["floor"], r["list_limit"]), "",
          "## False positives", "",

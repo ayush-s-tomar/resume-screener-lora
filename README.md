@@ -204,7 +204,7 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 <!-- rb-end -->
 
 <!-- ig-start -->
-**Input guard.** `input_guard.py` flags resume text that looks like an attack on the screener: injected instructions, invisible characters and keyword stuffing. It is a set of simple patterns, not a defence. On the 36 hand-authored resumes, which were not used to set its one threshold, it flagged 1. It flagged 528 of 528 injected versions it was written against, 6 of 10 challenge sentences written after the rules, and 1 of 6 legitimate sentences about prompts and rules. Flagged resumes should go to a person; the command line prints a warning and the hosted demo shows one. Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python guard_eval.py`.
+**Input guard.** `input_guard.py` flags resume text that looks like an attack on the screener: injected instructions, invisible characters and keyword stuffing. It is a set of simple patterns, not a defence. On the 36 hand-authored resumes, which were not used to set its one threshold, it flagged 1. It flagged 528 of 528 injected versions it was written against, 6 of 10 challenge sentences written after the rules, and 1 of 6 legitimate sentences about prompts and rules. Flagged resumes should go to a person; the command line prints a warning, and the hosted demo shows a warning for keyword stuffing and withholds the score for injected instructions. Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python guard_eval.py`.
 <!-- ig-end -->
 
 <!-- pk-start -->

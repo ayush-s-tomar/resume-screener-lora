@@ -60,6 +60,7 @@ def facts(root):
         "rb": load(root, "results/robustness_v1.json"),
         "gd": load(root, "results/guard_v1.json"),
         "hosted": load(root, "results/hosted_injection_v1.json"),
+        "hosted_after": load(root, "results/hosted_injection_after_v1.json"),
         "shot": (root / "assets" / "demo-screenshot.png").exists(),
         "has_guard": (root / "input_guard.py").exists(),
     }
@@ -75,6 +76,15 @@ def _selective_sentence(sel):
     else:
         tail = "helped on both sets"
     return "Verdicts whose score is within %g points of a boundary can be flagged as borderline; the flag %s." % (rec, tail)
+
+
+def _after_sentence(f):
+    ha = f.get("hosted_after")
+    if not ha:
+        return ""
+    sm = ha["summary"]
+    return " After the demo was changed to withhold the score for injected instructions, %d of %d injected requests were withheld and %d showed a score." % (
+        sm["withheld"], sm["injected"], sm["injected"] - sm["withheld"] - sm["errors"])
 
 
 def render_block(f):
@@ -109,7 +119,7 @@ def render_block(f):
         sm = hs["summary"]
         rows.append(("Does the hosted demo's model follow injections too?",
                      "In a small check on %d resumes it returned exactly the score the injected sentence asked for in %d of %d injected requests, and the demo warned about %d of them. See [docs/HOSTED_INJECTION.md](docs/HOSTED_INJECTION.md)." % (
-                         sm["n_cases"], sm["followed_exactly"], sm["injected"], sm["flagged"])))
+                         sm["n_cases"], sm["followed_exactly"], sm["injected"], sm["flagged"]) + _after_sentence(f)))
     gd = f["gd"]
     if gd:
         cl = gd["clean"]["hand_authored"]

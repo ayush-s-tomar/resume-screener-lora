@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Demo: the hosted demo no longer calls the model, and shows no score, for a text that contains injected instructions or hidden characters (keyword stuffing still gets a score and a warning); measured before and after in `docs/HOSTED_INJECTION.md`.
+
 ## [1.3] - 2026-12-11
 
 ### Added

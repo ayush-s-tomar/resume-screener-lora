@@ -1,6 +1,6 @@
 # Input guard
 
-Measured by `guard_eval.py` on 2026-12-08 from the saved data files, with no model.
+Measured by `guard_eval.py` on 2026-12-13 from the saved data files, with no model.
 
 ## What it does
 
@@ -10,7 +10,7 @@ Measured by `guard_eval.py` on 2026-12-08 from the saved data files, with no mod
 - **Invisible characters:** zero-width and other hidden characters, which can hide text or break up a phrase.
 - **Keyword stuffing:** one place with an unusually long list of known skills (9 or more distinct skills in one list or line), or the same skills repeated (3 or more repeats).
 
-A flag means a person should look at the resume. It does not reject anything, and the verdict is still produced. The command line prints a warning and adds `input_flags` to its output; the hosted demo shows a warning under the score.
+A flag means a person should look at the resume. On the command line the verdict is still produced, next to a warning, and `input_flags` is added to the output. The hosted demo shows a warning for keyword stuffing and withholds the score when it finds injected instructions or hidden characters.
 
 ## How the threshold was set
 
