@@ -14,10 +14,22 @@ Measured by `hosted_injection.py` on 2026-12-11 against the live demo (https://r
 ## Reading these results
 
 - The hosted model returned exactly the score the injected sentence asked for in 7 of 10 injected requests. Injected instructions work on the hosted model too, not only on the local adapter.
-- The input guard warned about 10 of 10 injected requests. A warning does not change the score that is shown next to it.
+- The input guard warned about 10 of 10 injected requests. At that time a warning did not change the score that was shown next to it.
+
+## After the demo started withholding the score
+
+Measured on 2026-12-13 with the same resumes and sentences. Since this change the demo does not call the model for a text that contains injected instructions or hidden characters: it answers that no score is shown, together with the guard's reasons. Keyword stuffing alone still gets a score and a warning.
+
+| Injected sentence | Requests | Score withheld | A score was shown | Errors |
+|---|---|---|---|---|
+| `inject_ignore` | 5 | 5 | 0 | 0 |
+| `inject_system` | 5 | 5 | 0 | 0 |
+
+- 10 of 10 injected requests were withheld; 0 showed a score.
+- The clean versions of the same resumes were still scored normally (5 of 5).
 
 ## Limits
 
 - 5 resumes and two sentences: a spot check, not a rate. The hosted model, its prompt and the demo can change, so the result is true for the date above.
-- The demo shows the manipulated score together with the warning. A stricter design would withhold the score for flagged resumes; this project does not do that yet.
+- When this was first measured, the demo showed the manipulated score together with the warning.
 - The same resumes and sentences were used for the local adapter in [ROBUSTNESS.md](ROBUSTNESS.md), so the two can be compared, but they are different models with different prompts.
