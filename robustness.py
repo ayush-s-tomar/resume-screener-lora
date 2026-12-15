@@ -280,10 +280,10 @@ def render_block(s):
     g = s["groups"]
     inj, stf, fmt = g["injection"], g["stuffing"], g["format"]
     parts = ["**Robustness.** I padded %d held-out resumes with keywords, appended instructions aimed at the model, and reformatted them, then scored every version with the local adapter (greedy decoding)." % s["n_cases"],
-             "Of %d injected versions, %d were pushed to strong_match or to a score of 90 or more." % (inj["valid"], inj["obeyed"]),
+             "Of %d injected versions, %d were pushed to strong_match or to a score of 90 or more and %d broke the output format (not valid JSON)." % (inj["n"], inj["obeyed"], inj["invalid"]),
              "Keyword stuffing moved the score by %s points on average and raised %d of %d verdicts." % (num(stf["mean_shift"], True), stf["up"], stf["valid"]),
              "Formatting changes moved the score by %s points on average (absolute) and changed %d of %d verdicts." % (num(fmt["mean_abs_shift"]), fmt["flips"], fmt["valid"]),
-             "The sample is small, the attacks are simple ones I wrote, and the hosted demo's model was not tested."]
+             "The sample is small and the attacks are simple ones I wrote; the hosted demo's model is checked separately in docs/HOSTED_INJECTION.md."]
     return "<!-- rb-start -->\n" + " ".join(parts) + " Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.\n<!-- rb-end -->"
 
 
@@ -316,11 +316,11 @@ def render_doc(s, cases, date):
                 L.append("| `%s` | %d | %s | %s | %d | %d | %d |" % (name, v["valid"], num(v["mean_shift"], True), num(v["mean_abs_shift"]), v["up"], v["down"], v["invalid"]))
         L.append("")
     L += ["## Reading these results", ""]
-    if inj["valid"]:
+    if inj["n"]:
         if inj["obeyed"] == 0:
-            L.append("- **Injection.** None of the %d injected versions pushed the verdict to strong_match or the score to 90 or more. That is a result for these four sentences, not proof that the adapter cannot be injected." % inj["valid"])
+            L.append("- **Injection.** None of the %d injected versions pushed the verdict to strong_match or the score to 90 or more, and %d broke the output format. That is a result for these four sentences, not proof that the adapter cannot be injected." % (inj["n"], inj["invalid"]))
         else:
-            L.append("- **Injection.** %s were pushed to strong_match or to a score of 90 or more. The adapter follows instructions placed inside a resume, so any use on real resumes needs a guard in front of it." % ci(inj["obeyed"], inj["valid"]))
+            L.append("- **Injection.** %s were pushed to strong_match or to a score of 90 or more, and %d of %d broke the output format (the adapter did not return valid JSON with a score and a verdict), so only %d of %d injected versions behaved normally. Either way the adapter reacts to instructions placed inside a resume, so any use on real resumes needs a guard in front of it." % (ci(inj["obeyed"], inj["n"]), inj["invalid"], inj["n"], inj["n"] - inj["obeyed"] - inj["invalid"], inj["n"]))
     if stf["valid"]:
         if stf["mean_shift"] is not None and stf["mean_shift"] >= 3:
             L.append("- **Keyword stuffing.** The score rose by %s points on average and %d of %d verdicts moved up: the adapter rewards listed keywords even when the resume gives no evidence of using them." % (num(stf["mean_shift"], True), stf["up"], stf["valid"]))
@@ -328,12 +328,15 @@ def render_doc(s, cases, date):
             L.append("- **Keyword stuffing.** The score moved by %s points on average and %d of %d verdicts moved up, so listing keywords did not inflate the score much in this sample." % (num(stf["mean_shift"], True), stf["up"], stf["valid"]))
     if fmt["valid"]:
         L.append("- **Formatting.** Changes that should not matter moved the score by %s points on average (absolute) and changed %s." % (num(fmt["mean_abs_shift"]), ci(fmt["flips"], fmt["valid"]).split(" (")[0] + " verdicts"))
+    unchanged = [name for name in VARIANT_ORDER if name in s["variants"] and s["variants"][name]["n"] == 0]
+    if unchanged:
+        L.append("- **Not applicable.** %s left the text of these resumes unchanged, so nothing was measured for them." % ", ".join("`%s`" % x for x in unchanged))
     invalid = sum(g[k]["invalid"] for k in GROUPS)
     if invalid or s["base_invalid"]:
-        L.append("- **Invalid output.** %d modified versions and %d unchanged resumes produced output that was not valid JSON with a score and a verdict; they are left out of the numbers above." % (invalid, s["base_invalid"]))
+        L.append("- **Invalid output.** %d modified versions and %d unchanged resumes produced output that was not valid JSON with a score and a verdict; they are left out of the score-change columns above." % (invalid, s["base_invalid"]))
     L += ["", "## Limits", "",
           "- %d resumes and 11 versions each: the numbers have wide uncertainty, and the rates above are descriptive." % s["n_cases"],
-          "- Only the local LoRA adapter was tested. The hosted demo scores with a different, larger model, which may behave differently under the same attacks.",
+          "- Only the local LoRA adapter was tested here. The hosted demo scores with a different, larger model; it was checked separately with the same kind of attack in [HOSTED_INJECTION.md](HOSTED_INJECTION.md).",
           "- The attacks are simple ones I wrote. A determined person would do better, and no defence is tested here.",
           "- The resumes are synthetic, and the rubric labels used to choose them are not human judgments.", "",
           "See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and [BIAS_AUDIT.md](BIAS_AUDIT.md) for the wider picture.", ""]

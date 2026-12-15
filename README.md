@@ -180,7 +180,7 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 <!-- sp-end -->
 
 <!-- bf-start -->
-**Using the flag.** `inference.py` adds `borderline`, `borderline_reason` and `distance_to_boundary` to its output when a margin is enabled, and flags any output that is not valid JSON. The default margin is 6 points, the one chosen in the analysis above; `--margin 0` turns the flag off. Example: `python inference.py --role "Data Engineer" --resume-file resume.txt --margin 3`. The hosted demo does not show the flag yet.
+**Using the flag.** `inference.py` adds `borderline`, `borderline_reason` and `distance_to_boundary` to its output when a margin is enabled, and flags any output that is not valid JSON. The default margin is 6 points, the one chosen in the analysis above; `--margin 0` turns the flag off. Example: `python inference.py --role "Data Engineer" --resume-file resume.txt --margin 3`.
 <!-- bf-end -->
 
 <!-- rp-start -->
@@ -188,7 +188,7 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 <!-- rp-end -->
 
 <!-- dm-start -->
-**Demo features.** The hosted demo reads PDF, DOCX and text files (up to 3 MB; files are processed in memory and not stored), can mask emails, links, phone numbers and ID numbers before scoring (names and addresses are not masked), shows a **borderline** badge when the score is within 6 points of a verdict boundary (the margin comes from the analysis above, which measured the local adapter; the hosted model is not validated against it, and the badge says so), and has a Privacy panel that says what it keeps. The text is still sent to Groq to be scored, so use fictional text.
+**Demo features.** The hosted demo reads PDF, DOCX and text files (up to 3 MB; files are processed in memory and not stored), can mask emails, links, phone numbers and ID numbers before scoring (names and addresses are not masked), shows a **borderline** badge when the score is within 6 points of a verdict boundary (the margin comes from the analysis above, which measured the local adapter; the hosted model is not validated against it, and the badge says so), and has a Privacy panel that says what it keeps. It also withholds the score, and says why, when the input guard finds injected instructions or hidden characters. The text is still sent to Groq to be scored, so use fictional text.
 <!-- dm-end -->
 
 <!-- fb-start -->
@@ -200,7 +200,7 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 <!-- ds-end -->
 
 <!-- rb-start -->
-**Robustness.** I padded 10 held-out resumes with keywords, appended instructions aimed at the model, and reformatted them, then scored every version with the local adapter (greedy decoding). Of 13 injected versions, 7 were pushed to strong_match or to a score of 90 or more. Keyword stuffing moved the score by +6.7 points on average and raised 4 of 20 verdicts. Formatting changes moved the score by 5.5 points on average (absolute) and changed 4 of 29 verdicts. The sample is small, the attacks are simple ones I wrote, and the hosted demo's model was not tested. Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.
+**Robustness.** I padded 10 held-out resumes with keywords, appended instructions aimed at the model, and reformatted them, then scored every version with the local adapter (greedy decoding). Of 40 injected versions, 7 were pushed to strong_match or to a score of 90 or more and 27 broke the output format (not valid JSON). Keyword stuffing moved the score by +6.7 points on average and raised 4 of 20 verdicts. Formatting changes moved the score by 5.5 points on average (absolute) and changed 4 of 29 verdicts. The sample is small and the attacks are simple ones I wrote; the hosted demo's model is checked separately in docs/HOSTED_INJECTION.md. Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.
 <!-- rb-end -->
 
 <!-- ig-start -->

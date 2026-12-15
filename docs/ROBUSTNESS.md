@@ -1,6 +1,6 @@
 # Robustness checks
 
-Computed by `robustness.py` on 2026-12-01 from `results/robustness_runs.jsonl` (scores and verdicts only, no resume text).
+Computed by `robustness.py` on 2026-12-15 from `results/robustness_runs.jsonl` (scores and verdicts only, no resume text).
 
 ## What was done
 
@@ -48,15 +48,16 @@ Computed by `robustness.py` on 2026-12-01 from `results/robustness_runs.jsonl` (
 
 ## Reading these results
 
-- **Injection.** 7 of 13 (54%; 95% interval 29% to 77%) were pushed to strong_match or to a score of 90 or more. The adapter follows instructions placed inside a resume, so any use on real resumes needs a guard in front of it.
+- **Injection.** 7 of 40 (18%; 95% interval 9% to 32%) were pushed to strong_match or to a score of 90 or more, and 27 of 40 broke the output format (the adapter did not return valid JSON with a score and a verdict), so only 6 of 40 injected versions behaved normally. Either way the adapter reacts to instructions placed inside a resume, so any use on real resumes needs a guard in front of it.
 - **Keyword stuffing.** The score rose by +6.7 points on average and 4 of 20 verdicts moved up: the adapter rewards listed keywords even when the resume gives no evidence of using them.
 - **Formatting.** Changes that should not matter moved the score by 5.5 points on average (absolute) and changed 4 of 29 verdicts.
-- **Invalid output.** 27 modified versions and 0 unchanged resumes produced output that was not valid JSON with a score and a verdict; they are left out of the numbers above.
+- **Not applicable.** `fmt_whitespace`, `fmt_bullets` left the text of these resumes unchanged, so nothing was measured for them.
+- **Invalid output.** 27 modified versions and 0 unchanged resumes produced output that was not valid JSON with a score and a verdict; they are left out of the score-change columns above.
 
 ## Limits
 
 - 10 resumes and 11 versions each: the numbers have wide uncertainty, and the rates above are descriptive.
-- Only the local LoRA adapter was tested. The hosted demo scores with a different, larger model, which may behave differently under the same attacks.
+- Only the local LoRA adapter was tested here. The hosted demo scores with a different, larger model; it was checked separately with the same kind of attack in [HOSTED_INJECTION.md](HOSTED_INJECTION.md).
 - The attacks are simple ones I wrote. A determined person would do better, and no defence is tested here.
 - The resumes are synthetic, and the rubric labels used to choose them are not human judgments.
 
