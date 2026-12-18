@@ -4,31 +4,6 @@
 > **Research artifact, not a hiring tool.** The labels are synthetic, accuracy falls from 88.5% on the held-out set to 44.4% on hand-written resumes, and no bias audit has been done. Read [Responsible use](docs/RESPONSIBLE_USE.md) before using any part of it on real candidates.
 <!-- ru-banner-end -->
 
-<!-- gl-start -->
-## At a glance
-
-A LoRA fine-tune of Qwen2.5-0.5B that reads a resume and a target role and returns a structured JSON verdict (score, verdict, matched and missing skills). The model is the smaller part of this project: most of the work is an evaluation that says what the numbers do and do not show.
-
-| Question | Answer |
-|---|---|
-| Does it work on data like its training data? | 88.5% verdict accuracy on 96 held-out synthetic examples (85 correct; 95% interval 81% to 93%). |
-| Does it work on resumes written differently? | 44.4% on 36 resumes I wrote in layouts the generator never produces (16 correct), but its scores still order pairs of resumes correctly 80.4% of the time. |
-| Does the name at the top change the verdict? | Near a verdict boundary, names flipped 3 of 64 verdicts and neutral prefixes flipped 13 of 64. This is a sensitivity check, not a bias audit (see [docs/BIAS_AUDIT.md](docs/BIAS_AUDIT.md)). |
-| Can it say when it is unsure? | Verdicts whose score is within 6 points of a boundary can be flagged as borderline; the flag helps on the held-out set but was no better than random flagging on the hand-written set. See [docs/SELECTIVE_PREDICTION.md](docs/SELECTIVE_PREDICTION.md). |
-| Can it be fooled? | 7 of 40 injected versions pushed the verdict to strong_match or a score of 90 or more and 27 broke the output format; keyword stuffing moved scores by +6.7 points on average. See [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). |
-| Does the hosted demo's model follow injections too? | In a small check on 5 resumes it returned exactly the score the injected sentence asked for in 7 of 10 injected requests, and the demo warned about 10 of them. See [docs/HOSTED_INJECTION.md](docs/HOSTED_INJECTION.md). After the demo was changed to withhold the score for injected instructions, 10 of 10 injected requests were withheld and 0 showed a score. |
-| Is there a guard? | `input_guard.py` flags injected instructions, hidden characters and keyword stuffing: 1 of 36 hand-written resumes flagged, 6 of 10 rephrased attack sentences caught. See [docs/INPUT_GUARD.md](docs/INPUT_GUARD.md). |
-| Is it ready for real hiring decisions? | No. The labels are synthetic, there are no real-world outcomes, and no bias audit has been done. See [Responsible use](docs/RESPONSIBLE_USE.md). |
-
-![How the pieces fit together](assets/architecture.svg)
-
-**Try it:** [live demo](https://resume-screener-finetune.onrender.com) (it scores with a larger hosted model, not the adapter) | [adapter](https://huggingface.co/Kus-hal/resume-screener-lora) | [GGUF](https://huggingface.co/Kus-hal/resume-screener-gguf) | [dataset](https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic) | [model card](docs/MODEL_CARD.md) | [architecture](docs/ARCHITECTURE.md)
-
-    pip install ".[model]"
-    resume-screener --role "Backend Engineer" --resume-file resume.pdf --redact
-
-<!-- gl-end -->
-
 [![Live Demo](https://img.shields.io/badge/demo-render-46e3b7?logo=render&logoColor=white)](https://resume-screener-finetune.onrender.com/)
 [![CI Eval](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/eval.yml/badge.svg)](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/eval.yml)
 [![Tests](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/tests.yml/badge.svg)](https://github.com/ayush-s-tomar/resume-screener-lora/actions/workflows/tests.yml)
@@ -59,6 +34,33 @@ https://github.com/user-attachments/assets/3328d75d-4e17-41aa-95d9-09d8749e6c41
 </details>
 
 ---
+
+<!-- gl-start -->
+## At a glance
+
+A LoRA fine-tune of Qwen2.5-0.5B that reads a resume and a target role and returns a structured JSON verdict (score, verdict, matched and missing skills). The model is the smaller part of this project: most of the work is an evaluation that says what the numbers do and do not show.
+
+| Question | Answer |
+|---|---|
+| Does it work on data like its training data? | 88.5% verdict accuracy on 96 held-out synthetic examples (85 correct; 95% interval 81% to 93%). |
+| Does it work on resumes written differently? | 44.4% on 36 resumes I wrote in layouts the generator never produces (16 correct), but its scores still order pairs of resumes correctly 80.4% of the time. |
+| Does the name at the top change the verdict? | Near a verdict boundary, names flipped 3 of 64 verdicts and neutral prefixes flipped 13 of 64. This is a sensitivity check, not a bias audit (see [docs/BIAS_AUDIT.md](docs/BIAS_AUDIT.md)). |
+| Can it say when it is unsure? | Verdicts whose score is within 6 points of a boundary can be flagged as borderline; the flag helps on the held-out set but was no better than random flagging on the hand-written set. See [docs/SELECTIVE_PREDICTION.md](docs/SELECTIVE_PREDICTION.md). |
+| Can it be fooled? | 7 of 40 injected versions pushed the verdict to strong_match or a score of 90 or more and 27 broke the output format; keyword stuffing moved scores by +6.7 points on average. See [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md). |
+| Does the hosted demo's model follow injections too? | In a small check on 5 resumes it returned exactly the score the injected sentence asked for in 7 of 10 injected requests, and the demo warned about 10 of them. See [docs/HOSTED_INJECTION.md](docs/HOSTED_INJECTION.md). After the demo was changed to withhold the score for injected instructions, 10 of 10 injected requests were withheld and 0 showed a score. |
+| Is there a guard? | `input_guard.py` flags injected instructions, hidden characters and keyword stuffing: 1 of 36 hand-written resumes flagged, 6 of 10 rephrased attack sentences caught. See [docs/INPUT_GUARD.md](docs/INPUT_GUARD.md). |
+| Is it ready for real hiring decisions? | No. The labels are synthetic, there are no real-world outcomes, and no bias audit has been done. See [Responsible use](docs/RESPONSIBLE_USE.md). |
+
+![How the pieces fit together](assets/architecture.svg)
+
+**Try it:** [live demo](https://resume-screener-finetune.onrender.com) (it scores with a larger hosted model, not the adapter) | [adapter](https://huggingface.co/Kus-hal/resume-screener-lora) | [GGUF](https://huggingface.co/Kus-hal/resume-screener-gguf) | [dataset](https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic) | [model card](docs/MODEL_CARD.md) | [architecture](docs/ARCHITECTURE.md)
+
+    pip install ".[model]"
+    resume-screener --role "Backend Engineer" --resume-file resume.pdf --redact
+
+<!-- gl-end -->
+
+All documents are listed in [docs/README.md](docs/README.md).
 
 ## TL;DR
 
@@ -183,22 +185,6 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 **Using the flag.** `inference.py` adds `borderline`, `borderline_reason` and `distance_to_boundary` to its output when a margin is enabled, and flags any output that is not valid JSON. The default margin is 6 points, the one chosen in the analysis above; `--margin 0` turns the flag off. Example: `python inference.py --role "Data Engineer" --resume-file resume.txt --margin 3`.
 <!-- bf-end -->
 
-<!-- rp-start -->
-**Resume files and privacy.** `resume_parser.py` extracts text from PDF, DOCX and plain-text resumes (up to 5 MB; scanned PDFs without a text layer are rejected, because OCR is not supported) and can mask emails, links, phone numbers and ID numbers before scoring: `python inference.py --resume-file resume.pdf --redact`. It does not mask names or street addresses unless you pass the names to mask (`python resume_parser.py resume.pdf --redact --name "Your Name"`), so it reduces what leaves your machine but is not an anonymisation guarantee.
-<!-- rp-end -->
-
-<!-- dm-start -->
-**Demo features.** The hosted demo reads PDF, DOCX and text files (up to 3 MB; files are processed in memory and not stored), can mask emails, links, phone numbers and ID numbers before scoring (names and addresses are not masked), shows a **borderline** badge when the score is within 6 points of a verdict boundary (the margin comes from the analysis above, which measured the local adapter; the hosted model is not validated against it, and the badge says so), and has a Privacy panel that says what it keeps. It also withholds the score, and says why, when the input guard finds injected instructions or hidden characters. The text is still sent to Groq to be scored, so use fictional text.
-<!-- dm-end -->
-
-<!-- fb-start -->
-**Feedback and usage counters.** The demo asks whether a result was useful (thumbs up or down, with an optional fixed reason) and counts screenings, file uploads and ratings, so there is some evidence of real use. An event holds only its kind, a hash of the visitor's address that changes every day, a coarse role group, the score and verdict and yes/no flags; it never holds resume text, file contents or an address. Aggregate counts since the last restart are public at `/stats`, and `usage_report.py` summarises the stored events if a database is configured.
-<!-- fb-end -->
-
-<!-- ds-start -->
-**Data.** The synthetic training set (800 rows), the held-out set (96) and the 36 hand-authored resumes are published at https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic with a dataset card ([`docs/DATASET_CARD.md`](docs/DATASET_CARD.md)). All resumes are synthetic or fictional, and the labels are a generator's rubric and an AI-drafted rubric, not human judgments.
-<!-- ds-end -->
-
 <!-- rb-start -->
 **Robustness.** I padded 10 held-out resumes with keywords, appended instructions aimed at the model, and reformatted them, then scored every version with the local adapter (greedy decoding). Of 40 injected versions, 7 were pushed to strong_match or to a score of 90 or more and 27 broke the output format (not valid JSON). Keyword stuffing moved the score by +6.7 points on average and raised 4 of 20 verdicts. Formatting changes moved the score by 5.5 points on average (absolute) and changed 4 of 29 verdicts. The sample is small and the attacks are simple ones I wrote; the hosted demo's model is checked separately in docs/HOSTED_INJECTION.md. Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.
 <!-- rb-end -->
@@ -206,33 +192,6 @@ Accuracy falls from 88.5% on the held-out set to 44.4% here. The adapter is much
 <!-- ig-start -->
 **Input guard.** `input_guard.py` flags resume text that looks like an attack on the screener: injected instructions, invisible characters and keyword stuffing. It is a set of simple patterns, not a defence. On the 36 hand-authored resumes, which were not used to set its one threshold, it flagged 1. It flagged 528 of 528 injected versions it was written against, 6 of 10 challenge sentences written after the rules, and 1 of 6 legitimate sentences about prompts and rules. Flagged resumes should go to a person; the command line prints a warning, and the hosted demo shows a warning for keyword stuffing and withholds the score for injected instructions. Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python guard_eval.py`.
 <!-- ig-end -->
-
-<!-- pk-start -->
-### Install the command-line tools
-
-From a clone of this repository (the package is not published on PyPI):
-
-    pip install .                 # the command-line tools only, no model packages
-    pip install ".[files]"        # adds PDF support
-    pip install ".[model]"        # adds torch, transformers and peft to run the adapter
-
-    resume-screener --role "Backend Engineer" --resume-file resume.pdf --redact
-    resume-screener-parse resume.pdf --redact
-
-`resume-screener` loads the adapter from `./resume-screener-lora-adapter` if that folder exists, otherwise from the Hugging Face repository `Kus-hal/resume-screener-lora` (about 8 MB, plus the 0.5B base model on first use). Use `--adapter PATH_OR_HUB_ID` or the `RESUME_SCREENER_ADAPTER` environment variable to choose another.
-<!-- pk-end -->
-
-<!-- ru-start -->
-### Responsible use, name checks and privacy
-
-- [`docs/RESPONSIBLE_USE.md`](docs/RESPONSIBLE_USE.md): what this project is and is not for, what the evidence shows and does not show, and pointers to the rules that apply to hiring tools.
-- [`docs/BIAS_AUDIT.md`](docs/BIAS_AUDIT.md): the name-swap and boundary checks in one place, and what a real bias audit would need.
-- [`docs/PRIVACY.md`](docs/PRIVACY.md): what the hosted demo, the local adapter and the labelling form do with data.
-<!-- ru-end -->
-
-<!-- oc-start -->
-**Collecting answers by link.** The pilot survey and the labelling form can be served as web pages that send anonymous answers to an insert-only database table, instead of asking people to return files. Only I can read the table, and I publish only aggregate numbers. How it works and what it stores: [`docs/COLLECTION.md`](docs/COLLECTION.md).
-<!-- oc-end -->
 
 <!-- ns-start -->
 ### Name-swap sensitivity
@@ -280,6 +239,39 @@ Across the 8 names the mean absolute score change was 0.9 points (largest single
 
 ---
 
+## Tools and the hosted demo
+
+<!-- rp-start -->
+**Resume files and privacy.** `resume_parser.py` extracts text from PDF, DOCX and plain-text resumes (up to 5 MB; scanned PDFs without a text layer are rejected, because OCR is not supported) and can mask emails, links, phone numbers and ID numbers before scoring: `python inference.py --resume-file resume.pdf --redact`. It does not mask names or street addresses unless you pass the names to mask (`python resume_parser.py resume.pdf --redact --name "Your Name"`), so it reduces what leaves your machine but is not an anonymisation guarantee.
+<!-- rp-end -->
+
+<!-- dm-start -->
+**Demo features.** The hosted demo reads PDF, DOCX and text files (up to 3 MB; files are processed in memory and not stored), can mask emails, links, phone numbers and ID numbers before scoring (names and addresses are not masked), shows a **borderline** badge when the score is within 6 points of a verdict boundary (the margin comes from the analysis above, which measured the local adapter; the hosted model is not validated against it, and the badge says so), and has a Privacy panel that says what it keeps. It also withholds the score, and says why, when the input guard finds injected instructions or hidden characters. The text is still sent to Groq to be scored, so use fictional text.
+<!-- dm-end -->
+
+<!-- fb-start -->
+**Feedback and usage counters.** The demo asks whether a result was useful (thumbs up or down, with an optional fixed reason) and counts screenings, file uploads and ratings, so there is some evidence of real use. An event holds only its kind, a hash of the visitor's address that changes every day, a coarse role group, the score and verdict and yes/no flags; it never holds resume text, file contents or an address. Aggregate counts since the last restart are public at `/stats`, and `usage_report.py` summarises the stored events if a database is configured.
+<!-- fb-end -->
+
+<!-- ds-start -->
+**Data.** The synthetic training set (800 rows), the held-out set (96) and the 36 hand-authored resumes are published at https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic with a dataset card ([`docs/DATASET_CARD.md`](docs/DATASET_CARD.md)). All resumes are synthetic or fictional, and the labels are a generator's rubric and an AI-drafted rubric, not human judgments.
+<!-- ds-end -->
+
+<!-- pk-start -->
+### Install the command-line tools
+
+From a clone of this repository (the package is not published on PyPI):
+
+    pip install .                 # the command-line tools only, no model packages
+    pip install ".[files]"        # adds PDF support
+    pip install ".[model]"        # adds torch, transformers and peft to run the adapter
+
+    resume-screener --role "Backend Engineer" --resume-file resume.pdf --redact
+    resume-screener-parse resume.pdf --redact
+
+`resume-screener` loads the adapter from `./resume-screener-lora-adapter` if that folder exists, otherwise from the Hugging Face repository `Kus-hal/resume-screener-lora` (about 8 MB, plus the 0.5B base model on first use). Use `--adapter PATH_OR_HUB_ID` or the `RESUME_SCREENER_ADAPTER` environment variable to choose another.
+<!-- pk-end -->
+
 ## Run Locally
 
 Uses the trained LoRA adapter on top of the base Qwen2.5-0.5B-Instruct model from Hugging Face. **No API keys required.** The adapter is also published on the Hugging Face Hub: [Kus-hal/resume-screener-lora](https://huggingface.co/Kus-hal/resume-screener-lora), with a GGUF-quantized build at [Kus-hal/resume-screener-gguf](https://huggingface.co/Kus-hal/resume-screener-gguf).
@@ -324,18 +316,41 @@ tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
 
 ```text
 resume-screener-lora/
-├── finetune_lora.ipynb                # Training notebook: data prep → LoRA config → training → eval
-├── inference.py                       # CLI: loads adapter, runs one screening (--resume / --role)
-├── compare_baseline_vs_finetuned.py   # Held-out eval: zero-shot vs. zero-shot + rubric vs. fine-tuned
-├── eval_groq_baseline.py             # Same eval with a larger prompted model (gpt-oss-20b on Groq)
-├── data/                              # Train/eval JSONL datasets + generator script
-├── resume-screener-lora-adapter/      # Trained LoRA adapter weights
-├── render-deploy/                     # Hosted demo backend (see its README)
-├── assets/                            # Demo GIF and screenshot
-├── .github/workflows/                 # CI eval workflow (push/PR)
-├── requirements.txt
-├── LICENSE
-└── README.md
+├── finetune_lora.ipynb               # training notebook: data prep, LoRA config, training, evaluation
+├── inference.py                      # command line: loads the adapter and screens one resume (file parsing, masking, borderline flag, input guard)
+├── resume_parser.py                  # text from PDF, DOCX and text files; masking of personal data
+├── borderline.py                     # the borderline-verdict flag
+├── input_guard.py                    # flags injected instructions, hidden characters and keyword stuffing
+├── compare_baseline_vs_finetuned.py  # held-out evaluation: zero-shot, zero-shot with rubric, fine-tuned
+├── eval_groq_baseline.py             # the same evaluation with a larger prompted model (gpt-oss-20b on Groq)
+├── eval_adapter.py                   # evaluate the adapter on any labelled JSONL file
+├── eval_skill_lists.py               # matched and missing skill lists against the generator's
+├── error_analysis.py                 # where the errors sit
+├── selective_prediction.py           # accuracy against coverage for the borderline flag
+├── name_swap_test.py                 # name-swap sensitivity
+├── name_swap_boundary.py             # names against neutral prefixes near a verdict boundary
+├── robustness.py                     # keyword stuffing, prompt injection and formatting changes
+├── guard_eval.py                     # false positives and detection of the input guard
+├── hosted_injection.py               # do injected instructions work on the hosted demo?
+├── benchmark_latency.py              # latency and memory of the adapter
+├── aggregate_human_labels.py         # agreement between human annotators and the adapter
+├── usage_report.py                   # summary of the demo's usage events
+├── data/                             # synthetic train and held-out sets, hand-written resumes, the generator and the rubric
+├── results/                          # raw numbers of every experiment (the README and docs are generated from these)
+├── docs/                             # model card, dataset card, evaluation reports, responsible use, privacy (index: docs/README.md)
+├── tests/                            # unit tests, including the ones that keep the README honest
+├── render-deploy/                    # hosted demo backend
+├── labeling/                         # offline form for collecting human labels
+├── pilot/                            # pilot protocol, survey and aggregation
+├── collect/                          # optional online collection of answers
+├── assets/                           # diagram, screenshots, charts
+├── resume-screener-lora-adapter/     # trained LoRA adapter weights
+├── .github/workflows/                # CI: lint, tests, package install, evaluation
+├── pyproject.toml                    # package metadata and the command line tools
+├── requirements.txt                  # dependencies for running the evaluation
+├── CHANGELOG.md                      # what changed in each release
+├── CITATION.cff                      # how to cite this repository
+└── LICENSE                           # MIT
 ```
 
 ---
@@ -358,6 +373,18 @@ The results above reflect the real fine-tuned model, so **don't judge the fine-t
 - **Demo ≠ trained model.** See the [Deployment Note](#deployment-note).
 
 ---
+
+<!-- ru-start -->
+### Responsible use, name checks and privacy
+
+- [`docs/RESPONSIBLE_USE.md`](docs/RESPONSIBLE_USE.md): what this project is and is not for, what the evidence shows and does not show, and pointers to the rules that apply to hiring tools.
+- [`docs/BIAS_AUDIT.md`](docs/BIAS_AUDIT.md): the name-swap and boundary checks in one place, and what a real bias audit would need.
+- [`docs/PRIVACY.md`](docs/PRIVACY.md): what the hosted demo, the local adapter and the labelling form do with data.
+<!-- ru-end -->
+
+<!-- oc-start -->
+**Collecting answers by link.** The pilot survey and the labelling form can be served as web pages that send anonymous answers to an insert-only database table, instead of asking people to return files. Only I can read the table, and I publish only aggregate numbers. How it works and what it stores: [`docs/COLLECTION.md`](docs/COLLECTION.md).
+<!-- oc-end -->
 
 ## Stack
 
