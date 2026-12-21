@@ -56,9 +56,10 @@ def build_prompt(role: str, resume: str) -> str:
         "role (string), ats_score (integer 0-100), "
         f"verdict (one of: {', '.join(VERDICTS)}), "
         "matched_skills (list of skills the resume has that the role needs), "
-        "missing_skills (list of skills the role needs that the resume lacks), "
+        "missing_skills (list of skills the target role needs that the resume does not mention), "
         "years_experience (integer), "
         "rationale (one or two sentences explaining the verdict). "
+        "List a skill as missing only if the target role needs it and the resume does not mention it. "
         "The verdict must agree with ats_score."
         f"{rubric}\n"
         "Do not include any text outside the JSON.\n\n"
@@ -100,6 +101,11 @@ def verdict_for_score(score):
 
 def score_verdict_agrees(score, verdict):
     return verdict_for_score(score) == verdict
+
+
+def skill_is_mentioned(skill, resume):
+    pattern = r"(?<!\w)%s(?!\w)" % re.escape(skill)
+    return re.search(pattern, resume, flags=re.IGNORECASE) is not None
 
 
 def as_str_list(value):
@@ -151,6 +157,10 @@ def _score_uncached(role, resume):
         if result:
             verdict_json = result["verdict_json"]
             if score_verdict_agrees(verdict_json["ats_score"], verdict_json["verdict"]):
+                verdict_json["missing_skills"] = [
+                    skill for skill in verdict_json["missing_skills"]
+                    if not skill_is_mentioned(skill, resume)
+                ]
                 return result
             mismatch = True
     if mismatch:
@@ -818,7 +828,7 @@ function render(data) {
     const verdictEl = $('verdict');
     verdictEl.textContent = v.verdict.replace(/_/g, ' ');
     verdictEl.className = 'verdict ' + cls;
-    $('years').textContent = (v.years_experience === null || v.years_experience === undefined) ? '' : v.years_experience + ' yrs experience';
+    $('years').textContent = (v.years_experience === 0 || v.years_experience === null || v.years_experience === undefined) ? 'experience not stated' : v.years_experience + ' yrs experience';
     const fill = $('barFill');
     fill.className = 'bar-fill ' + cls;
     fill.style.width = '0%';

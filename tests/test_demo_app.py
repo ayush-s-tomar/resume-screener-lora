@@ -102,6 +102,34 @@ def test_score_normalizes_messy_model_output(demo, monkeypatch):
     assert body["cached"] is False
 
 
+def test_prompt_limits_missing_skills_to_unmentioned_role_requirements(demo):
+    prompt = demo.build_prompt("Backend Engineer", "Python developer.")
+    assert "missing_skills (list of skills the target role needs that the resume does not mention)" in prompt
+    assert "List a skill as missing only if the target role needs it and the resume does not mention it." in prompt
+
+
+def test_resume_skills_are_removed_from_missing_skills(demo, monkeypatch):
+    content = '{"ats_score": 82, "verdict": "strong_match", "matched_skills": [], "missing_skills": ["AWS", "SQL", "Docker"], "years_experience": 4, "rationale": "Good fit."}'
+    monkeypatch.setattr(demo, "client", fake_client(content))
+    response = post_score(demo, resume="Built cloud systems with aws and MySQL.")
+    assert response.status_code == 200
+    assert response.json()["verdict_json"]["missing_skills"] == ["SQL", "Docker"]
+
+
+def test_zero_years_experience_displays_not_stated_without_changing_json(demo, monkeypatch):
+    content = GOOD.replace('"years_experience": 4', '"years_experience": 0')
+    monkeypatch.setattr(demo, "client", fake_client(content))
+    response = post_score(demo)
+    assert response.status_code == 200
+    assert response.json()["verdict_json"]["years_experience"] == 0
+    html = api(demo).get("/").text
+    assert (
+        "v.years_experience === 0 || v.years_experience === null || "
+        "v.years_experience === undefined) ? 'experience not stated' : "
+        "v.years_experience + ' yrs experience'"
+    ) in html
+
+
 def test_score_returns_502_when_the_model_returns_no_json(demo, monkeypatch):
     monkeypatch.setattr(demo, "client", fake_client("no json here"))
     assert post_score(demo).status_code == 502
