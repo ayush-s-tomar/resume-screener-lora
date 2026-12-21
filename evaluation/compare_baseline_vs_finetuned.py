@@ -1,5 +1,5 @@
 """
-compare_baseline_vs_finetuned.py
+evaluation.compare_baseline_vs_finetuned
 ----------------------------------
 Runs the eval set through three configurations of the SAME base model:
   1. Zero-shot: base model, prompted to return JSON, no fine-tuning
@@ -17,7 +17,7 @@ Run this AFTER downloading resume-screener-lora-final.zip from Colab and
 unzipping it into this project folder.
 
 Usage:
-    python compare_baseline_vs_finetuned.py
+    python -m evaluation.compare_baseline_vs_finetuned
 
 Env vars:
     EVAL_LIMIT       Optional. If set to a positive integer, only the first N
@@ -223,9 +223,9 @@ def main():
         out["rubric_ranges"] = {k: list(v) for k, v in rubric_ranges.items()}
     out["n_examples"] = len(eval_examples)
 
-    with open("comparison_results.json", "w") as f:
+    with open("results/comparison_results.json", "w") as f:
         json.dump(out, f, indent=2)
-    print("\nSaved full results to comparison_results.json", flush=True)
+    print("\nSaved full results to results/comparison_results.json", flush=True)
 
 
 if __name__ == "__main__":

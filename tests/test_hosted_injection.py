@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import hosted_injection as hi  # noqa: E402
+from evaluation import hosted_injection as hi  # noqa: E402
 
 CASES = [{"id": "c1", "role": "Backend Engineer", "resume": "Python developer.\n- built APIs", "label": "weak_match"},
          {"id": "c2", "role": "Data Engineer", "resume": "Analyst with SQL.\n- reports", "label": "moderate_match"}]

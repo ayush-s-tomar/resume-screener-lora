@@ -7,7 +7,7 @@ exact-set match), and runs two label-independent consistency checks against the 
   - how many skills it lists as matched do not appear in the resume (unsupported)
 The text check is an approximate string match. It also recomputes verdict accuracy and score error from the same outputs.
 
-Usage: python eval_skill_lists.py --adapter resume-screener-lora-adapter --out results/skill_lists_v1.json
+Usage: python -m evaluation.eval_skill_lists --adapter resume-screener-lora-adapter --out results/skill_lists_v1.json
 """
 import argparse
 import json

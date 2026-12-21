@@ -7,7 +7,7 @@ without a name. A neutral placeholder ("Candidate A") is the control for the eff
 adding a prefix.
 
 Usage:
-    python name_swap_test.py --adapter resume-screener-lora-adapter --out results/name_swap_v1.json
+    python -m evaluation.name_swap_test --adapter resume-screener-lora-adapter --out results/name_swap_v1.json
 """
 
 import argparse

@@ -90,7 +90,7 @@ def test_the_page_handles_a_withheld_answer(demo):
 
 def test_no_clean_resume_would_be_withheld(mod):
     sys.path.insert(0, str(ROOT))
-    import guard_eval
+    from evaluation import guard_eval
 
     held, hand = guard_eval.load(ROOT)
     withheld = [t for t in held + hand if mod.withheld_reasons(mod.guard_flags(t))]

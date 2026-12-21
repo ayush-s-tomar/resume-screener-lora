@@ -10,7 +10,7 @@ resume-screener-lora is a research and portfolio project. Its labels are synthet
 
 | Check | Result | Where |
 |---|---|---|
-| Held-out set (96 synthetic examples from the same generator as the training data) | 88.5% verdict accuracy | [comparison_results.json](../comparison_results.json) |
+| Held-out set (96 synthetic examples from the same generator as the training data) | 88.5% verdict accuracy | [comparison_results.json](../results/comparison_results.json) |
 | Hand-authored set (36 fictional resumes in other layouts, labelled against an AI-drafted rubric and not checked by humans) | 44.4% (16/36) verdict accuracy, 2 severe errors (weak against strong), scores ordered correctly in 80.4% of pairs | [handwritten_v1.json](../results/handwritten_v1.json) |
 | Name swap (15 held-out resumes, 8 names) | 3 of 120 verdicts flipped, mean absolute score change 0.9 points, all flips on 1 resume(s) | [BIAS_AUDIT.md](BIAS_AUDIT.md) |
 | Boundary check (the 8 resumes closest to a verdict boundary) | names flipped 3 of 64 verdicts, neutral prefixes 13 of 64 | [BIAS_AUDIT.md](BIAS_AUDIT.md) |

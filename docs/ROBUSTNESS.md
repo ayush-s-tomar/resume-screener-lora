@@ -1,6 +1,6 @@
 # Robustness checks
 
-Computed by `robustness.py` on 2026-12-15 from `results/robustness_runs.jsonl` (scores and verdicts only, no resume text).
+Computed by `evaluation/robustness.py` on 2026-12-15 from `results/robustness_runs.jsonl` (scores and verdicts only, no resume text).
 
 ## What was done
 

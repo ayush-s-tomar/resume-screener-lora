@@ -4,7 +4,7 @@ Aggregate human labels for the hand-authored set and compare them with the adapt
 Each annotator labels every resume as strong_match, moderate_match or weak_match with labeling/label_resumes.html and
 sends back a labels_<id>.json file. Put those files in a folder (default: labels/) and run:
 
-    python aggregate_human_labels.py --labels labels --who "volunteer annotators"
+    python -m evaluation.aggregate_human_labels --labels labels --who "volunteer annotators"
 
 Add --selftest to check the pipeline on simulated annotators; it writes nothing to the repo.
 """
@@ -193,7 +193,7 @@ The biggest weakness of this project is that its labels come from my own generat
 
 {interp} The annotators were unanimous on {unanimous} of {n_items} resumes.{conf_text}
 
-This is {n_ann} annotators and {n_items} resumes, the resumes are AI-drafted and the annotators are not necessarily professional recruiters, so the numbers are a sanity check, not a benchmark: one resume moves an accuracy figure by about {100 / n_items:.0f} points. Raw label files are not published to keep annotators anonymous; anonymized per-resume labels are in `results/human_labels_v1.json`, and `python aggregate_human_labels.py` recomputes everything.
+This is {n_ann} annotators and {n_items} resumes, the resumes are AI-drafted and the annotators are not necessarily professional recruiters, so the numbers are a sanity check, not a benchmark: one resume moves an accuracy figure by about {100 / n_items:.0f} points. Raw label files are not published to keep annotators anonymous; anonymized per-resume labels are in `results/human_labels_v1.json`, and `python -m evaluation.aggregate_human_labels` recomputes everything.
 <!-- hl-end -->"""
 
     result = {

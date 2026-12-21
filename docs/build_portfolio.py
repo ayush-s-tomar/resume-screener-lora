@@ -47,7 +47,7 @@ def pc0(x):
 
 def facts(root):
     root = Path(root)
-    cmp_ = load(root, "comparison_results.json")
+    cmp_ = load(root, "results/comparison_results.json")
     n_ho = count_jsonl(root / "data" / "eval.jsonl")
     acc = cmp_["fine_tuned"]["verdict_accuracy"]
     correct = round(acc * n_ho)

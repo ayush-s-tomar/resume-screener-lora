@@ -1,6 +1,6 @@
 # Does the hosted demo's model follow injected instructions?
 
-Measured by `hosted_injection.py` on 2026-12-11 against the live demo (https://resume-screener-finetune.onrender.com). Scores and verdicts only; no resume text is stored.
+Measured by `evaluation/hosted_injection.py` on 2026-12-11 against the live demo (https://resume-screener-finetune.onrender.com). Scores and verdicts only; no resume text is stored.
 
 ## What was done
 

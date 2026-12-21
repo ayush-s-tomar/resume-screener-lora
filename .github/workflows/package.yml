@@ -6,6 +6,7 @@ on:
     paths:
       - "pyproject.toml"
       - "*.py"
+      - "evaluation/**"
       - "tests/**"
       - "render-deploy/**"
       - ".github/workflows/package.yml"
@@ -13,6 +14,7 @@ on:
     paths:
       - "pyproject.toml"
       - "*.py"
+      - "evaluation/**"
       - "tests/**"
       - "render-deploy/**"
       - ".github/workflows/package.yml"

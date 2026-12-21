@@ -24,15 +24,15 @@ The Python version, the extra packages the demo tests need and the exact command
     python -m pytest
     ruff check --select E9,F821 .
 
-The model evaluation (`python compare_baseline_vs_finetuned.py`) needs the adapter in `resume-screener-lora-adapter/` and takes several minutes on CPU. CI runs a reduced version on pushes (set by `EVAL_LIMIT`) and a larger one on a weekly schedule.
+The model evaluation (`python -m evaluation.compare_baseline_vs_finetuned`) needs the adapter in `resume-screener-lora-adapter/` and takes several minutes on CPU. CI runs a reduced version on pushes (set by `EVAL_LIMIT`) and a larger one on a weekly schedule.
 
 ## Where things are
 
 - `inference.py`: score one resume with the local adapter.
-- `compare_baseline_vs_finetuned.py`, `eval_groq_baseline.py`, `eval_adapter.py`: the held-out evaluation and its baselines.
-- `name_swap_test.py`, `name_swap_boundary.py`, `eval_skill_lists.py`, `benchmark_latency.py`: sensitivity, skill-list and latency checks.
+- `evaluation/compare_baseline_vs_finetuned.py`, `evaluation/eval_groq_baseline.py`, `evaluation/eval_adapter.py`: the held-out evaluation and its baselines.
+- `evaluation/name_swap_test.py`, `evaluation/name_swap_boundary.py`, `evaluation/eval_skill_lists.py`, `evaluation/benchmark_latency.py`: sensitivity, skill-list and latency checks.
 - `render-deploy/`: the hosted demo.
-- `labeling/` and `aggregate_human_labels.py`: the form and script for collecting human labels.
+- `labeling/` and `evaluation/aggregate_human_labels.py`: the form and script for collecting human labels.
 - `results/`: the raw numbers behind every table in the README.
 - `tests/`: unit tests.
 

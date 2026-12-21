@@ -1,6 +1,6 @@
 # Input guard
 
-Measured by `guard_eval.py` on 2026-12-13 from the saved data files, with no model.
+Measured by `evaluation/guard_eval.py` on 2026-12-13 from the saved data files, with no model.
 
 ## What it does
 

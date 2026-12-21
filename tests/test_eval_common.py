@@ -1,6 +1,6 @@
 import pytest
 
-ec = pytest.importorskip("eval_common")
+ec = pytest.importorskip("evaluation.eval_common")
 
 TRUTHS = [("weak_match", None), ("moderate_match", None), ("strong_match", None)]
 

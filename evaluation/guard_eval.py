@@ -7,7 +7,7 @@ Detection: (a) six attack versions written before the rules (four injections, tw
 (b) ten challenge sentences written after the rules; (c) six legitimate sentences about prompts and rules as a false-positive stress test.
 
 Usage:
-    python guard_eval.py
+    python -m evaluation.guard_eval
 """
 import argparse
 import json
@@ -135,13 +135,13 @@ def render_block(r):
              "It flagged %d of %d injected versions it was written against, %d of %d challenge sentences written after the rules, and %d of %d legitimate sentences about prompts and rules." % (
                  seen_f, seen_n, ch, len(r["challenge"]), tr, len(r["tricky"])),
              "Flagged resumes should go to a person; the command line prints a warning, and the hosted demo shows a warning for keyword stuffing and withholds the score for injected instructions."]
-    return "<!-- ig-start -->\n" + " ".join(parts) + " Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python guard_eval.py`.\n<!-- ig-end -->"
+    return "<!-- ig-start -->\n" + " ".join(parts) + " Details: [`docs/INPUT_GUARD.md`](docs/INPUT_GUARD.md); reproduce with `python -m evaluation.guard_eval`.\n<!-- ig-end -->"
 
 
 def render_doc(r, date):
     hd, ho = r["clean"]["hand_authored"], r["clean"]["held_out"]
     L = ["# Input guard", "",
-         "Measured by `guard_eval.py` on %s from the saved data files, with no model." % date, "",
+         "Measured by `evaluation/guard_eval.py` on %s from the saved data files, with no model." % date, "",
          "## What it does", "",
          "`input_guard.py` checks resume text for three kinds of signs that someone is trying to manipulate the screener:", "",
          "- **Injected instructions:** sentences such as \"ignore all previous instructions\", fake \"system notes\", orders to output a score or a verdict, and the literal labels `strong_match`, `moderate_match` and `weak_match`.",
@@ -183,7 +183,7 @@ def set_limit(path, limit):
     if not p.exists():
         return False
     t = p.read_text(encoding="utf-8").replace("\r\n", "\n")
-    new = re.sub(r"(?m)^LIST_LIMIT = \d+.*$", "LIST_LIMIT = %d  # set by guard_eval.py from the held-out resumes" % limit, t, count=1)
+    new = re.sub(r"(?m)^LIST_LIMIT = \d+.*$", "LIST_LIMIT = %d  # set by evaluation/guard_eval.py from the held-out resumes" % limit, t, count=1)
     p.write_text(new, encoding="utf-8", newline="\n")
     return True
 
@@ -207,7 +207,7 @@ def patch_readme(root, block):
 
 def patch_changelog(root):
     entry = ("- Input guard: `input_guard.py` flags resume text that looks like an attack on the screener (injected instructions, invisible characters, keyword stuffing); "
-             "the command line prints a warning and the hosted demo shows one (`docs/INPUT_GUARD.md`, `guard_eval.py`).")
+             "the command line prints a warning and the hosted demo shows one (`docs/INPUT_GUARD.md`, `evaluation/guard_eval.py`).")
     cp = Path(root) / "CHANGELOG.md"
     if not cp.exists():
         return

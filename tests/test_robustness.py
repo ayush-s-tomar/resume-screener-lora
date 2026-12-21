@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import robustness as rb  # noqa: E402
+from evaluation import robustness as rb  # noqa: E402
 
 CASES = [{"id": "c1", "role": "Backend Engineer", "resume": "Python developer.\n- built APIs\n- wrote tests", "label": "weak_match"},
          {"id": "c2", "role": "Data Engineer", "resume": "Analyst with SQL.\n\u2022 reports\n\u2022 dashboards", "label": "moderate_match"}]
@@ -113,4 +113,4 @@ def test_readme_block_matches_the_saved_results():
     m = re.search(r"<!-- rb-start -->.*?<!-- rb-end -->", readme, re.S)
     if not m or not res.exists():
         pytest.skip("no robustness block or results yet")
-    assert m.group(0) == rb.render_block(json.loads(res.read_text(encoding="utf-8-sig"))["summary"]), "re-run: python robustness.py --report-only"
+    assert m.group(0) == rb.render_block(json.loads(res.read_text(encoding="utf-8-sig"))["summary"]), "re-run: python -m evaluation.robustness --report-only"

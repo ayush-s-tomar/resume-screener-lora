@@ -27,7 +27,7 @@ def test_relative_links_resolve(path):
 def test_responsible_use_numbers_match_the_results():
     doc = DOCS / "RESPONSIBLE_USE.md"
     hand = ROOT / "results" / "handwritten_v1.json"
-    cmp_ = ROOT / "comparison_results.json"
+    cmp_ = ROOT / "results" / "comparison_results.json"
     if not (doc.exists() and hand.exists() and cmp_.exists()):
         pytest.skip("the document or a result file is not present")
     text = doc.read_text(encoding="utf-8")

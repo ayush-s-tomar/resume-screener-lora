@@ -1,14 +1,14 @@
 """
 Score an adapter on a labelled JSONL set (data/eval.jsonl or data/handwritten_eval.jsonl).
 
-python eval_adapter.py --adapter resume-screener-lora-adapter --data data/handwritten_eval.jsonl --out results/handwritten_v1.json
+python -m evaluation.eval_adapter --adapter resume-screener-lora-adapter --data data/handwritten_eval.jsonl --out results/handwritten_v1.json
 """
 import argparse
 import json
 import os
 import time
 
-from eval_common import generate_json, load_adapter, load_jsonl, num, prompt_of, score_run, truth_of, verdict_of
+from .eval_common import generate_json, load_adapter, load_jsonl, num, prompt_of, score_run, truth_of, verdict_of
 
 
 def main():

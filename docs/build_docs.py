@@ -106,7 +106,7 @@ def responsible_use(c):
     A("| Check | Result | Where |")
     A("|---|---|---|")
     if c["held"] is not None:
-        A("| Held-out set (%s synthetic examples from the same generator as the training data) | %s verdict accuracy | [comparison_results.json](../comparison_results.json) |" % (c["n_ho"] or "n/a", pct(c["held"])))
+        A("| Held-out set (%s synthetic examples from the same generator as the training data) | %s verdict accuracy | [comparison_results.json](../results/comparison_results.json) |" % (c["n_ho"] or "n/a", pct(c["held"])))
     if c["hand"] is not None:
         A("| Hand-authored set (%d fictional resumes in other layouts, labelled against an AI-drafted rubric and not checked by humans) | %s (%d/%d) verdict accuracy, %s severe errors (weak against strong), scores ordered correctly in %s of pairs | [handwritten_v1.json](../results/handwritten_v1.json) |" % (
             c["n_h"], pct(c["hand"]), c["k_h"], c["n_h"], c["sev"], pct(c["ordering"])))
@@ -333,7 +333,7 @@ def main():
     docs = root / "docs"
     docs.mkdir(exist_ok=True)
 
-    cmp_ = load(root / "comparison_results.json")
+    cmp_ = load(root / "results" / "comparison_results.json")
     held = ((cmp_ or {}).get("fine_tuned") or {}).get("verdict_accuracy")
     ev = root / "data" / "eval.jsonl"
     n_ho = sum(1 for line in ev.read_text(encoding="utf-8-sig").splitlines() if line.strip()) if ev.exists() else None

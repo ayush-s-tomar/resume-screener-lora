@@ -1,6 +1,6 @@
 # Error analysis
 
-Computed by `error_analysis.py` on 2026-11-18 from the saved result files (`results/heldout_v1.json`, `results/handwritten_v1.json`) and the data files, with no model run. Every number can be recomputed with `python error_analysis.py`. The hand-authored labels were drafted with an AI assistant and have not been checked by humans, and the held-out labels come from the generator, so both describe agreement with a rubric, not with human judgment.
+Computed by `evaluation/error_analysis.py` on 2026-11-18 from the saved result files (`results/heldout_v1.json`, `results/handwritten_v1.json`) and the data files, with no model run. Every number can be recomputed with `python -m evaluation.error_analysis`. The hand-authored labels were drafted with an AI assistant and have not been checked by humans, and the held-out labels come from the generator, so both describe agreement with a rubric, not with human judgment.
 
 ## 1. Held-out set (96 synthetic examples)
 

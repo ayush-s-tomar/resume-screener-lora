@@ -1,6 +1,6 @@
 import pytest
 
-ns = pytest.importorskip("name_swap_test")
+ns = pytest.importorskip("evaluation.name_swap_test")
 
 
 def test_with_name_inserts_the_name_right_after_the_marker():
