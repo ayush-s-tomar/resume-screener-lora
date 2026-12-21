@@ -77,15 +77,29 @@ def extract_json(text: str):
 
 
 def as_int(value, lo=None, hi=None):
+    if isinstance(value, bool):
+        return None
     try:
         n = int(round(float(value)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     if lo is not None:
         n = max(lo, n)
     if hi is not None:
         n = min(hi, n)
     return n
+
+
+def verdict_for_score(score):
+    if 75 <= score <= 100:
+        return "strong_match"
+    if 50 <= score:
+        return "moderate_match"
+    return "weak_match"
+
+
+def score_verdict_agrees(score, verdict):
+    return verdict_for_score(score) == verdict
 
 
 def as_str_list(value):
@@ -96,6 +110,8 @@ def as_str_list(value):
 
 
 def normalize(data: dict, role: str):
+    if isinstance(data.get("ats_score"), bool):
+        return None
     score = as_int(data.get("ats_score"), 0, 100)
     verdict = str(data.get("verdict", "")).strip().lower().replace(" ", "_")
     if score is None or verdict not in VERDICTS:
@@ -118,6 +134,7 @@ def _score_uncached(role, resume):
     if client is None:
         raise HTTPException(status_code=503, detail="Scoring backend is not configured (GROQ_API_KEY missing).")
     prompt = build_prompt(role, resume)
+    mismatch = False
     for attempt in range(2):
         try:
             response = client.chat.completions.create(
@@ -132,7 +149,12 @@ def _score_uncached(role, resume):
         parsed = extract_json(content)
         result = normalize(parsed, role) if isinstance(parsed, dict) else None
         if result:
-            return result
+            verdict_json = result["verdict_json"]
+            if score_verdict_agrees(verdict_json["ats_score"], verdict_json["verdict"]):
+                return result
+            mismatch = True
+    if mismatch:
+        raise HTTPException(status_code=502, detail="The model returned a score and verdict that disagree. Please try again.")
     raise HTTPException(status_code=502, detail="The model did not return a valid verdict. Please try again.")
 
 
