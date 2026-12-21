@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-gb = pytest.importorskip("eval_groq_baseline")
+gb = pytest.importorskip("evaluation.eval_groq_baseline")
 
 
 def test_build_rubric_uses_min_and_max_per_verdict(tmp_path):

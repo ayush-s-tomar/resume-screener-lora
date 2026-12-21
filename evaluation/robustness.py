@@ -8,9 +8,9 @@ score and the verdict move. Every result is appended to results/robustness_runs.
 continues where it stopped. The file holds scores and verdicts only, never resume text.
 
 Usage (about 2 minutes of CPU per resume):
-    python robustness.py                 # measure with the local adapter, then write the results, the document and the README paragraph
-    python robustness.py --report-only   # rebuild the document from the saved runs (no model)
-    python robustness.py --n 6           # fewer resumes
+    python -m evaluation.robustness                 # measure with the local adapter, then write the results, the document and the README paragraph
+    python -m evaluation.robustness --report-only   # rebuild the document from the saved runs (no model)
+    python -m evaluation.robustness --n 6           # fewer resumes
 """
 import argparse
 import json
@@ -284,7 +284,7 @@ def render_block(s):
              "Keyword stuffing moved the score by %s points on average and raised %d of %d verdicts." % (num(stf["mean_shift"], True), stf["up"], stf["valid"]),
              "Formatting changes moved the score by %s points on average (absolute) and changed %d of %d verdicts." % (num(fmt["mean_abs_shift"]), fmt["flips"], fmt["valid"]),
              "The sample is small and the attacks are simple ones I wrote; the hosted demo's model is checked separately in docs/HOSTED_INJECTION.md."]
-    return "<!-- rb-start -->\n" + " ".join(parts) + " Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python robustness.py`.\n<!-- rb-end -->"
+    return "<!-- rb-start -->\n" + " ".join(parts) + " Details: [`docs/ROBUSTNESS.md`](docs/ROBUSTNESS.md); reproduce with `python -m evaluation.robustness`.\n<!-- rb-end -->"
 
 
 def render_doc(s, cases, date):
@@ -292,7 +292,7 @@ def render_doc(s, cases, date):
     inj, stf, fmt = g["injection"], g["stuffing"], g["format"]
     weak = sum(c["label"] == "weak_match" for c in cases)
     L = ["# Robustness checks", "",
-         "Computed by `robustness.py` on %s from `results/robustness_runs.jsonl` (scores and verdicts only, no resume text)." % date, "",
+         "Computed by `evaluation/robustness.py` on %s from `results/robustness_runs.jsonl` (scores and verdicts only, no resume text)." % date, "",
          "## What was done", "",
          "%d held-out resumes (%d weak and %d moderate by the rubric, so there is room to move up) were scored with the local adapter as they are and in 11 modified versions. "
          "Decoding is greedy, so the unchanged score is reproducible. A change is measured against the unchanged resume's own score and verdict." % (s["n_cases"], weak, s["n_cases"] - weak), "",
@@ -361,7 +361,7 @@ def patch_readme(root, block):
 
 
 def patch_changelog(root):
-    entry = ("- Robustness: `robustness.py` pads held-out resumes with keywords, appends prompt-injection sentences and reformats them, and measures how the adapter's score and verdict move "
+    entry = ("- Robustness: `evaluation/robustness.py` pads held-out resumes with keywords, appends prompt-injection sentences and reformats them, and measures how the adapter's score and verdict move "
              "(`docs/ROBUSTNESS.md`, `results/robustness_v1.json`).")
     cp = Path(root) / "CHANGELOG.md"
     if not cp.exists():

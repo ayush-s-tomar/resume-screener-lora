@@ -5,7 +5,7 @@ Reads results/handwritten_v1.json, data/handwritten_eval.jsonl, results/heldout_
 docs/ERROR_ANALYSIS.md, results/error_analysis_v1.json and a short summary in the README.
 
 Usage:
-    python error_analysis.py
+    python -m evaluation.error_analysis
 """
 import argparse
 import json
@@ -180,8 +180,8 @@ def main():
 
     out = {"date": time.strftime("%Y-%m-%d")}
     md = ["# Error analysis", "",
-          "Computed by `error_analysis.py` on %s from the saved result files (`results/heldout_v1.json`, `results/handwritten_v1.json`) and the data files, with no model run. "
-          "Every number can be recomputed with `python error_analysis.py`. The hand-authored labels were drafted with an AI assistant and have not been checked by humans, "
+          "Computed by `evaluation/error_analysis.py` on %s from the saved result files (`results/heldout_v1.json`, `results/handwritten_v1.json`) and the data files, with no model run. "
+          "Every number can be recomputed with `python -m evaluation.error_analysis`. The hand-authored labels were drafted with an AI assistant and have not been checked by humans, "
           "and the held-out labels come from the generator, so both describe agreement with a rubric, not with human judgment." % out["date"], ""]
 
     # ---------- held-out ----------
@@ -334,7 +334,7 @@ def main():
         else:
             sents.append("Re-fitting the two score thresholds on the %d scored resumes raises accuracy from %s to %s in-sample but to only %s under leave-one-out validation, so recalibration alone would not be a trustworthy fix." % (
                 thr["n"], pct(thr["default"]), pct(thr["in_sample"]), pct(thr["loocv"])))
-    block = "<!-- ea-start -->\n**Error analysis.** " + " ".join(sents) + " Details and caveats: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md); reproduce with `python error_analysis.py`.\n<!-- ea-end -->"
+    block = "<!-- ea-start -->\n**Error analysis.** " + " ".join(sents) + " Details and caveats: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md); reproduce with `python -m evaluation.error_analysis`.\n<!-- ea-end -->"
     print("Wrote docs/ERROR_ANALYSIS.md and results/error_analysis_v1.json")
     for s in sents:
         print("  - " + s)

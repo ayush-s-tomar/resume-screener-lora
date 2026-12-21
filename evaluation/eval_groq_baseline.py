@@ -1,19 +1,19 @@
 """
-eval_groq_baseline.py
+evaluation.eval_groq_baseline
 ---------------------
 Scores the held-out eval set with a larger, prompted (not fine-tuned) model:
 openai/gpt-oss-20b on Groq. It uses the same system prompt (JSON schema plus the
 verdict -> ats_score ranges measured on the training set) and the same user
-prompts as the "zero-shot + rubric" baseline in compare_baseline_vs_finetuned.py,
+prompts as the "zero-shot + rubric" baseline in evaluation/compare_baseline_vs_finetuned.py,
 so the only thing that changes is the model.
 
 Usage:
     export GROQ_API_KEY=...            # Windows: $env:GROQ_API_KEY="..."
-    python eval_groq_baseline.py
+    python -m evaluation.eval_groq_baseline
 
 Options:
     --limit N   only the first N eval examples (smoke test)
-    --out PATH  results file (default: groq_baseline_results.json)
+    --out PATH  results file (default: results/groq_baseline_results.json)
     --pace S    seconds to wait between requests (default: 4)
 
 Progress is cached in the system temp folder, so an interrupted or rate-limited
@@ -36,7 +36,7 @@ MODEL = "openai/gpt-oss-20b"
 TRAIN_PATH = "./data/train.jsonl"
 EVAL_PATH = "./data/eval.jsonl"
 
-# Kept identical to compare_baseline_vs_finetuned.py so that only the model differs.
+# Kept identical to evaluation/compare_baseline_vs_finetuned.py so that only the model differs.
 ZERO_SHOT_INSTRUCTION = (
     "You are a resume screening assistant. Given a resume, respond with ONLY "
     "a JSON object with these exact keys: role (string), ats_score (0-100 "
@@ -180,7 +180,7 @@ def score_one(api_key, system, user, max_tries=8):
 def main():
     ap = argparse.ArgumentParser(description="Score the eval set with gpt-oss-20b on Groq.")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--out", default="groq_baseline_results.json")
+    ap.add_argument("--out", default="results/groq_baseline_results.json")
     ap.add_argument("--pace", type=float, default=4.0)
     args = ap.parse_args()
 

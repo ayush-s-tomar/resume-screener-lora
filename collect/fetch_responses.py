@@ -1,6 +1,6 @@
 """
 Download the anonymous answers that the hosted forms stored in Supabase and save them as files in pilot/responses and labels/,
-in the same format as the files people download, so pilot/aggregate_pilot.py and aggregate_human_labels.py work unchanged.
+in the same format as the files people download, so pilot/aggregate_pilot.py and evaluation/aggregate_human_labels.py work unchanged.
 
 Set SUPABASE_URL and SUPABASE_SERVICE_KEY first. The service key can read every row: keep it on your machine only, never in the repository.
 

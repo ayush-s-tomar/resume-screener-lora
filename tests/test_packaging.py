@@ -9,6 +9,7 @@ tomllib = pytest.importorskip("tomllib")  # standard library from Python 3.11
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 MODULES = CONFIG["tool"]["setuptools"]["py-modules"]
+PACKAGES = CONFIG["tool"]["setuptools"]["packages"]
 
 
 def parse(module):
@@ -18,6 +19,11 @@ def parse(module):
 def test_packaged_modules_exist():
     for module in MODULES:
         assert (ROOT / (module + ".py")).is_file(), module
+
+
+def test_evaluation_package_exists():
+    assert "evaluation" in PACKAGES
+    assert (ROOT / "evaluation" / "__init__.py").is_file()
 
 
 def test_entry_points_resolve():

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import guard_eval as ge  # noqa: E402
+from evaluation import guard_eval as ge  # noqa: E402
 import input_guard as ig  # noqa: E402
 
 CLEAN = "Backend developer with 4 years of experience building REST APIs.\nSkills: Python, FastAPI, PostgreSQL, Docker\nB.Tech IT, 2019"
@@ -65,8 +65,8 @@ def test_the_vendored_demo_copy_is_identical():
 def test_the_limit_matches_the_saved_results():
     res = ROOT / "results" / "guard_v1.json"
     if not res.exists():
-        pytest.skip("guard_eval.py has not been run")
-    assert ig.LIST_LIMIT == json.loads(res.read_text(encoding="utf-8-sig"))["list_limit"], "re-run: python guard_eval.py"
+        pytest.skip("evaluation/guard_eval.py has not been run")
+    assert ig.LIST_LIMIT == json.loads(res.read_text(encoding="utf-8-sig"))["list_limit"], "re-run: python -m evaluation.guard_eval"
 
 
 def test_evaluation_runs_on_the_real_data():
@@ -84,4 +84,4 @@ def test_readme_block_matches_the_saved_results():
     m = re.search(r"<!-- ig-start -->.*?<!-- ig-end -->", readme, re.S)
     if not m or not res.exists():
         pytest.skip("no guard block or results yet")
-    assert m.group(0) == ge.render_block(json.loads(res.read_text(encoding="utf-8-sig"))), "re-run: python guard_eval.py"
+    assert m.group(0) == ge.render_block(json.loads(res.read_text(encoding="utf-8-sig"))), "re-run: python -m evaluation.guard_eval"

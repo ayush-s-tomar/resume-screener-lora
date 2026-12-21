@@ -13,5 +13,6 @@ quantized_model
 *.gguf
 __pycache__
 results
+evaluation/
 tests
 assets

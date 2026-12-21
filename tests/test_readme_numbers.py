@@ -148,14 +148,14 @@ def nsb_numbers():
 
 
 def headline_numbers():
-    cmp_ = load("comparison_results.json")
+    cmp_ = load("results/comparison_results.json")
     if cmp_ is None:
         return None
     return [pct_strip(cmp_["fine_tuned"]["verdict_accuracy"])]
 
 
 def card_numbers():
-    cmp_ = load("comparison_results.json")
+    cmp_ = load("results/comparison_results.json")
     h = load("results/handwritten_v1.json")
     if cmp_ is None or h is None:
         return None
@@ -219,7 +219,7 @@ claim("readme-hw-block", "README.md", "hw", "results/handwritten_v1.json", hw_nu
 claim("readme-ea-block", "README.md", "ea", "results/error_analysis_v1.json", ea_numbers)
 claim("readme-sp-block", "README.md", "sp", "results/selective_v1.json", sp_numbers)
 claim("readme-nsb-block", "README.md", "nsb", "results/name_swap_boundary_v1.json", nsb_numbers)
-claim("readme-headline", "README.md", None, "comparison_results.json", headline_numbers)
+claim("readme-headline", "README.md", None, "results/comparison_results.json", headline_numbers)
 claim("model-card", "docs/MODEL_CARD.md", None, "the results files", card_numbers)
 claim("readme-name-swap-text", "README.md", "ns", "results/name_swap_v1.json", ns_numbers, strict=False)
 claim("changelog-handwritten", "CHANGELOG.md", None, "results/handwritten_v1.json", changelog_numbers, strict=False)

@@ -34,4 +34,5 @@ resume-screener = "inference:main"
 resume-screener-parse = "resume_parser:main"
 
 [tool.setuptools]
+packages = ["evaluation"]
 py-modules = ["inference", "borderline", "resume_parser", "input_guard"]

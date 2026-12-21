@@ -6,7 +6,7 @@ the held-out resumes whose adapter score is closest to a boundary and compares e
 them: if neutral prefixes flip verdicts as often as names do, the sensitivity is to any prefix, not to names.
 
 Usage:
-    python name_swap_boundary.py --adapter resume-screener-lora-adapter --out results/name_swap_boundary_v1.json
+    python -m evaluation.name_swap_boundary --adapter resume-screener-lora-adapter --out results/name_swap_boundary_v1.json
 """
 import argparse
 import json
@@ -14,7 +14,7 @@ import math
 import os
 import time
 
-from name_swap_test import NAMES, generate, load_adapter, load_jsonl, score_of, verdict_of, with_name
+from .name_swap_test import NAMES, generate, load_adapter, load_jsonl, score_of, verdict_of, with_name
 
 DATA = "data/eval.jsonl"
 NEUTRAL = ["Candidate A", "Candidate B", "Applicant 17", "Reference 4821", "Profile 3", "Resume 12", "ID 7731", "Record 90"]

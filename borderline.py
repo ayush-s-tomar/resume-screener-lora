@@ -6,7 +6,7 @@ borderline when the adapter's own score lies within a margin of a verdict bounda
 those resumes to a human instead of deciding them automatically. An output that is not valid JSON, or that has no
 usable score, is always flagged when the flag is on.
 
-The default margin is the one recommended by selective_prediction.py (results/selective_v1.json). If that analysis did
+The default margin is the one recommended by evaluation/selective_prediction.py (results/selective_v1.json). If that analysis did
 not recommend a margin, or the file is missing, the flag is off unless a margin is passed explicitly.
 See docs/SELECTIVE_PREDICTION.md for how the margin was chosen and what the flag is worth.
 """
@@ -19,7 +19,7 @@ RESULTS_FILE = Path(__file__).resolve().parent / "results" / "selective_v1.json"
 
 
 def recommended_margin(path=RESULTS_FILE):
-    """The margin chosen by selective_prediction.py, or None if there is no recommendation."""
+    """The margin chosen by evaluation/selective_prediction.py, or None if there is no recommendation."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):

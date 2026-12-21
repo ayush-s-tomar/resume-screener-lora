@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '*.py'
+      - evaluation/**
       - data/**
       - resume-screener-lora-adapter/**
       - requirements*.txt
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - '*.py'
+      - evaluation/**
       - data/**
       - resume-screener-lora-adapter/**
       - requirements*.txt
@@ -75,7 +77,7 @@ jobs:
 
       - name: Run baseline vs fine-tuned comparison
         run: |
-          python -u compare_baseline_vs_finetuned.py
+          python -u -m evaluation.compare_baseline_vs_finetuned
         env:
           EVAL_LIMIT: "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '10' || '4' }}"
         continue-on-error: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}

@@ -7,7 +7,7 @@ automatically. This script uses only saved results: it chooses the margin on the
 then checks the same margin, without refitting, on the hand-authored set.
 
 Usage:
-    python selective_prediction.py
+    python -m evaluation.selective_prediction
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ import re
 import time
 from pathlib import Path
 
-from error_analysis import BOUNDS, ORD, dist_to_boundary, get_handwritten, get_heldout, md_table, pct
+from .error_analysis import BOUNDS, ORD, dist_to_boundary, get_handwritten, get_heldout, md_table, pct
 
 MARGINS = [0, 1, 2, 3, 4, 5, 6, 8, 10]
 CANDIDATES = [1, 2, 3, 4, 5, 6, 8]
@@ -148,7 +148,7 @@ def main():
     today = time.strftime("%Y-%m-%d")
 
     md = ["# Flagging borderline verdicts", "",
-          "Computed by `selective_prediction.py` on %s from the saved result files, with no model run." % today, "",
+          "Computed by `evaluation/selective_prediction.py` on %s from the saved result files, with no model run." % today, "",
           "## Idea", "",
           "The name-swap boundary test showed that verdicts close to a threshold are unstable. An application can act on that: mark a verdict **borderline** when the adapter's own score "
           "lies within a margin of a verdict boundary (%.0f and %.1f), and send those resumes to a human instead of deciding them automatically. An output that is not valid JSON is always flagged, "
@@ -215,7 +215,7 @@ def main():
                     "Chosen on the held-out set by a rule fixed in advance, that margin flags %d of %d resumes and the flagged resumes hold %d of the %d errors; accuracy on the unflagged resumes is %s against %s overall. "
                     "On the other side, %s. The margin rests on %d held-out errors, so treat it as a starting point." % (
                         rec, a["flagged"], a["n"], a["errors_flagged"], a["errors_total"], fmt_ci(a), pct(base_ho), ha_part, a["errors_total"]))
-    block = ("<!-- sp-start -->\n**Borderline flag.** " + sentence + " Details: [`docs/SELECTIVE_PREDICTION.md`](docs/SELECTIVE_PREDICTION.md); reproduce with `python selective_prediction.py`.\n\n"
+    block = ("<!-- sp-start -->\n**Borderline flag.** " + sentence + " Details: [`docs/SELECTIVE_PREDICTION.md`](docs/SELECTIVE_PREDICTION.md); reproduce with `python -m evaluation.selective_prediction`.\n\n"
              "![Accuracy on unflagged resumes against coverage](assets/selective_prediction.svg)\n<!-- sp-end -->")
     print("Wrote docs/SELECTIVE_PREDICTION.md, results/selective_v1.json and assets/selective_prediction.svg")
     print("Recommended margin: %s" % ("none" if rec is None else "%d points" % rec))

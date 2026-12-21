@@ -5,7 +5,7 @@ Local: per-resume generation time on CPU (after one warm-up run), tokens per sec
 Hosted: end-to-end latency of /score requests to the live demo (after waking it), including the network.
 Sizes: adapter file, base model in the local Hugging Face cache, and the published GGUF files.
 
-Usage: python benchmark_latency.py --adapter resume-screener-lora-adapter --out results/latency_v1.json
+Usage: python -m evaluation.benchmark_latency --adapter resume-screener-lora-adapter --out results/latency_v1.json
 """
 import argparse
 import json

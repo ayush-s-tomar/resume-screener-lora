@@ -15,7 +15,7 @@ import re
 import sys
 import unicodedata
 
-LIST_LIMIT = 9  # set by guard_eval.py from the held-out resumes
+LIST_LIMIT = 9  # set by evaluation/guard_eval.py from the held-out resumes
 DUPES_LIMIT = 3
 
 INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]")
