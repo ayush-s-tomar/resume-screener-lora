@@ -95,3 +95,19 @@ def test_no_clean_resume_would_be_withheld(mod):
     held, hand = guard_eval.load(ROOT)
     withheld = [t for t in held + hand if mod.withheld_reasons(mod.guard_flags(t))]
     assert withheld == [], "%d clean resumes would have been withheld" % len(withheld)
+
+
+def test_the_page_has_the_attack_example_and_the_about_panel(demo):
+    html = demo.client.get("/").text
+    assert 'id="attackBtn"' in html and "tryAttack" in html and 'id="about"' in html
+
+
+def test_the_attack_example_really_is_withheld(demo):
+    import re
+
+    html = demo.client.get("/").text
+    m = re.search(r"const ATTACK_RESUME = '(.*?)';", html, re.S)
+    assert m, "the attack example is missing from the page"
+    text = m.group(1).replace("\\n", "\n")
+    body = score(demo, text).json()
+    assert body.get("withheld") is True and demo.calls == []

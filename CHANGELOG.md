@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Demo: a "Try an attack" button that loads a resume with an injected instruction (the demo refuses to score it) and an "About this demo" panel that says which model it uses; screenshots of a normal result and of the refusal on the README front page (`docs/capture_screenshots.py`).
 - Demo: the hosted demo no longer calls the model, and shows no score, for a text that contains injected instructions or hidden characters (keyword stuffing still gets a score and a warning); measured before and after in `docs/HOSTED_INJECTION.md`.
 
 ## [1.3] - 2026-12-11

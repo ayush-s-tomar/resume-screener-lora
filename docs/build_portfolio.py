@@ -62,6 +62,7 @@ def facts(root):
         "hosted": load(root, "results/hosted_injection_v1.json"),
         "hosted_after": load(root, "results/hosted_injection_after_v1.json"),
         "shot": (root / "assets" / "demo-screenshot.png").exists(),
+        "shot2": (root / "assets" / "demo-attack.png").exists(),
         "has_guard": (root / "input_guard.py").exists(),
     }
 
@@ -136,6 +137,8 @@ def render_block(f):
     L += ["", "![How the pieces fit together](assets/architecture.svg)", ""]
     if f["shot"]:
         L += ["![The hosted demo](assets/demo-screenshot.png)", ""]
+    if f.get("shot2"):
+        L += ["![The demo withholding the score for an injected instruction](assets/demo-attack.png)", ""]
     L += ["**Try it:** [live demo](%s) (it scores with a larger hosted model, not the adapter) | [adapter](%s) | [GGUF](%s) | [dataset](%s) | [model card](docs/MODEL_CARD.md) | [architecture](docs/ARCHITECTURE.md)" % (DEMO, HF_ADAPTER, HF_GGUF, HF_DATA), "",
           '    pip install ".[model]"',
           '    resume-screener --role "Backend Engineer" --resume-file resume.pdf --redact', "",
