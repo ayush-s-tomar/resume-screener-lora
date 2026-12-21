@@ -2,6 +2,7 @@
 import base64
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -53,10 +54,13 @@ def test_bearer_header_only_for_jwt_keys():
 
 def test_the_sql_only_lets_the_public_insert():
     sql = (ROOT / "collect" / "supabase_tables.sql").read_text(encoding="utf-8").lower()
-    assert sql.count("enable row level security") == 2
+    assert sql.count("enable row level security") == 3
     assert "grant insert" in sql and "grant select" not in sql and "grant all" not in sql
-    assert sql.count("for insert to anon") == 2
+    assert sql.count("for insert to anon") == 3
     assert "for select" not in sql and "for update" not in sql and "for delete" not in sql
+    assert "create table if not exists public.demo_events" in sql
+    for column in ("kind", "visitor", "role_bucket", "score", "verdict", "cached", "borderline", "masked", "rating", "reason"):
+        assert re.search(r"\b%s\s+" % column, sql)
 
 
 def build_survey(tmp_path, key):

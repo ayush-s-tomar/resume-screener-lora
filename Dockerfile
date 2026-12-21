@@ -7,5 +7,8 @@ ENV PIP_NO_CACHE_DIR=1 PYTHONUNBUFFERED=1 HF_HOME=/app/.hf-cache
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY inference.py .
+COPY borderline.py .
+COPY resume_parser.py .
+COPY input_guard.py .
 COPY resume-screener-lora-adapter ./resume-screener-lora-adapter
 ENTRYPOINT ["python", "inference.py"]

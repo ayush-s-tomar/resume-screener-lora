@@ -38,6 +38,20 @@ def fake_client(content, calls=None):
     return types.SimpleNamespace(chat=types.SimpleNamespace(completions=completions))
 
 
+def fake_sequence_client(contents, calls=None):
+    responses = iter(contents)
+
+    def create(**kwargs):
+        if calls is not None:
+            calls.append(kwargs)
+        content = next(responses)
+        message = types.SimpleNamespace(content=content)
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=message)])
+
+    completions = types.SimpleNamespace(create=create)
+    return types.SimpleNamespace(chat=types.SimpleNamespace(completions=completions))
+
+
 def api(demo):
     from fastapi.testclient import TestClient
 
@@ -91,6 +105,47 @@ def test_score_normalizes_messy_model_output(demo, monkeypatch):
 def test_score_returns_502_when_the_model_returns_no_json(demo, monkeypatch):
     monkeypatch.setattr(demo, "client", fake_client("no json here"))
     assert post_score(demo).status_code == 502
+
+
+def test_score_retries_when_score_and_verdict_disagree(demo, monkeypatch):
+    mismatch = '{"ats_score": 82, "verdict": "moderate_match", "matched_skills": [], "missing_skills": [], "years_experience": 4, "rationale": "Mismatch."}'
+    calls = []
+    monkeypatch.setattr(demo, "client", fake_sequence_client([mismatch, GOOD], calls))
+    response = post_score(demo)
+    assert response.status_code == 200
+    assert response.json()["verdict_json"]["verdict"] == "strong_match"
+    assert len(calls) == 2
+
+
+def test_score_returns_502_after_repeated_score_verdict_mismatch(demo, monkeypatch):
+    mismatch = '{"ats_score": 82, "verdict": "weak_match", "matched_skills": [], "missing_skills": [], "years_experience": 4, "rationale": "Mismatch."}'
+    calls = []
+    monkeypatch.setattr(demo, "client", fake_sequence_client([mismatch, mismatch], calls))
+    response = post_score(demo)
+    assert response.status_code == 502
+    assert "disagree" in response.json()["detail"]
+    assert len(calls) == 2
+
+
+def test_score_rejects_boolean_ats_score(demo, monkeypatch):
+    boolean_score = '{"ats_score": true, "verdict": "strong_match", "matched_skills": [], "missing_skills": [], "years_experience": 4, "rationale": "Invalid."}'
+    calls = []
+    monkeypatch.setattr(demo, "client", fake_sequence_client([boolean_score, boolean_score], calls))
+    response = post_score(demo)
+    assert response.status_code == 502
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(("score", "expected"), [
+    (0, "weak_match"),
+    (7, "weak_match"),
+    (49, "weak_match"),
+    (50, "moderate_match"),
+    (74, "moderate_match"),
+    (75, "strong_match"),
+])
+def test_verdict_for_score_covers_zero_to_one_hundred(demo, score, expected):
+    assert demo.verdict_for_score(score) == expected
 
 
 def test_identical_requests_are_served_from_the_cache(demo, monkeypatch):
