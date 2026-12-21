@@ -53,6 +53,10 @@ A LoRA fine-tune of Qwen2.5-0.5B that reads a resume and a target role and retur
 
 ![How the pieces fit together](assets/architecture.svg)
 
+![The hosted demo](assets/demo-screenshot.png)
+
+![The demo withholding the score for an injected instruction](assets/demo-attack.png)
+
 **Try it:** [live demo](https://resume-screener-finetune.onrender.com) (it scores with a larger hosted model, not the adapter) | [adapter](https://huggingface.co/Kus-hal/resume-screener-lora) | [GGUF](https://huggingface.co/Kus-hal/resume-screener-gguf) | [dataset](https://huggingface.co/datasets/Kus-hal/resume-screener-synthetic) | [model card](docs/MODEL_CARD.md) | [architecture](docs/ARCHITECTURE.md)
 
     pip install ".[model]"
